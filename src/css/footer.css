@@ -1,94 +1,165 @@
-.foot-desc-txt {
-  margin-top: 22px;
-  font-family: "Poppins";
-  font-style: normal;
-  font-weight: 400;
-  font-size: 16px;
-  line-height: 34px;
-  color: #e3c08d;
+.farmbox-footer {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 86% 0%, rgba(86, 128, 72, 0.18), transparent 34%),
+    #102a1d;
+  color: #f7f8f2;
 }
 
-.sns-context {
-  margin-top: 17px;
-  width: 137px;
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
+.farmbox-footer .farmbox-footer-container {
+  max-width: 1348px;
+  padding: 68px 24px 24px;
 }
 
-.foot-category-title {
-  width: 106px;
-  font-family: "Poppins";
-  font-style: normal;
-  font-weight: 600;
-  font-size: 24px;
-  line-height: 34px;
-  color: #c5c8c9;
+.farmbox-footer-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(140px, 0.7fr) minmax(230px, 1fr);
+  gap: 72px;
+  padding-bottom: 56px;
 }
 
-.foot-category-link {
-  margin-top: 20px;
-  height: 170px;
+.farmbox-footer-brand {
+  max-width: 390px;
+}
+
+.farmbox-footer-logo {
+  padding: 4px 8px;
+  display: inline-flex;
+  border-radius: 6px;
+  background: #FFFFFF;
+  text-decoration: none;
+}
+
+.farmbox-footer-logo img {
+  display: block;
+  width: 168px;
+  height: auto;
+}
+
+.farmbox-footer-brand p,
+.farmbox-footer-help p {
+  margin: 20px 0 0;
+  color: #c3d0c3;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.farmbox-footer-cta {
+  margin-top: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: #c5d991;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.farmbox-footer-links,
+.farmbox-footer-help {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  height: 170px;
-  font-family: "Poppins";
-  font-style: normal;
-  font-weight: 400;
-  font-size: 16px;
-  line-height: 34px;
+  align-items: flex-start;
 }
 
-.foot-category-link a {
-  color: #e3c08d;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.find-us {
-  display: flex;
-  flex-direction: row;
-}
-
-.find-us span {
-  font-family: "Poppins";
-  font-style: normal;
+.farmbox-footer-links h2,
+.farmbox-footer-help h2 {
+  margin: 4px 0 20px;
+  color: #f7f8f2;
+  font-size: 13px;
   font-weight: 700;
-  font-size: 18px;
-  line-height: 34px;
-  color: #c5c8c9;
+  letter-spacing: 1.5px;
+  line-height: 1.5;
+  text-transform: uppercase;
 }
 
-.find-us div {
-  margin-left: 10px;
-  font-family: "Poppins";
-  font-style: normal;
-  font-weight: 400;
-  font-size: 16px;
-  line-height: 34px;
-  color: #e3c08d;
+.farmbox-footer-links a,
+.farmbox-footer-help a {
+  color: #c3d0c3;
+  font-size: 14px;
+  line-height: 1.5;
+  text-decoration: none;
+  transition: color 160ms ease;
 }
 
-.copyright-txt {
-  margin-top: 17px;
-  font-family: "Poppins";
-  font-style: normal;
-  font-weight: 400;
-  font-size: 16px;
-  line-height: 34px;
-  color: #e3c08d;
+.farmbox-footer-links a + a {
+  margin-top: 14px;
 }
 
-.foot-category-title:after {
-  display: block;
-  content: "";
-  border-bottom: solid 2px #d7b686;
-  transform: scaleX(0);
-  transition: transform 250ms ease-in-out;
-  transform-origin: 0% 50%;
+.farmbox-footer-links a:hover,
+.farmbox-footer-help a:hover,
+.farmbox-footer-cta:hover {
+  color: #ffffff;
 }
 
-.foot-category-title:hover:after {
-  transform: scaleX(1);
+.farmbox-footer-help p {
+  margin: -4px 0 16px;
+  max-width: 290px;
+  font-size: 14px;
+}
+
+.farmbox-footer-help a {
+  color: #c5d991;
+  font-weight: 700;
+}
+
+.farmbox-footer-bottom {
+  min-height: 54px;
+  padding-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-top: 1px solid rgba(231, 239, 225, 0.18);
+  color: #aebdae;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.farmbox-footer a:focus-visible {
+  outline: 2px solid #c5d991;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+@media (max-width: 760px) {
+  .farmbox-footer-main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 40px 32px;
+  }
+
+  .farmbox-footer-brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 480px) {
+  .farmbox-footer .farmbox-footer-container {
+    padding: 48px 24px 20px;
+  }
+
+  .farmbox-footer-main {
+    grid-template-columns: 1fr;
+    gap: 36px;
+    padding-bottom: 40px;
+  }
+
+  .farmbox-footer-brand {
+    grid-column: auto;
+  }
+
+  .farmbox-footer-logo {
+    padding: 4px 6px;
+  }
+
+  .farmbox-footer-logo img {
+    width: 148px;
+  }
+
+  .farmbox-footer-bottom {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
 }

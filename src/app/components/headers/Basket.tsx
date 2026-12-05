@@ -1,19 +1,32 @@
 import React from "react";
-import { Box, Button, Stack } from "@mui/material";
+import { Box, Button, Typography } from "@mui/material";
 import IconButton from "@mui/material/IconButton";
 import Badge from "@mui/material/Badge";
 import Menu from "@mui/material/Menu";
-import CancelIcon from "@mui/icons-material/Cancel";
+import AddIcon from "@mui/icons-material/Add";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
+import RemoveIcon from "@mui/icons-material/Remove";
 import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
+import ImageWithPlaceholder from "../ImageWithPlaceholder";
 import { useHistory } from "react-router-dom";
 import { CartItem } from "../../../lib/types/search";
 import { Messages, serverApi } from "../../../lib/config";
 import { sweetErrorHandling } from "../../../lib/sweetAlert";
 import { useGlobals } from "../../hooks/useGlobals";
 import OrderService from "../../services/Order.service";
+import { MemberType } from "../../../lib/enums/member.enum";
+import {
+  formatProductQuantity,
+  getProductPriceForQuantity,
+  getProductPriceUnitLabel,
+  getProductQuantityStep,
+} from "../../../lib/enums/product.enum";
 
-
+const currencyFormatter = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+});
 
 interface BasketProps {
   cartItems: CartItem[];
@@ -28,10 +41,14 @@ export default function Basket(props: BasketProps) {
   const { authMember, setOrderBuilder } = useGlobals()
   const history = useHistory();
 
-  const itemsPrice = cartItems.reduce((a: number, c: CartItem) => a + c.quantity * c.price, 0)
+  const itemsPrice = cartItems.reduce(
+    (total: number, item: CartItem) =>
+      total + getProductPriceForQuantity(item.price, item.quantity, item.productUnit),
+    0,
+  );
 
   const shippingCost: number = itemsPrice < 100 ? 5 : 0;
-  const totalPrice = (itemsPrice + shippingCost).toFixed(1)
+  const totalPrice = itemsPrice + shippingCost;
 
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
@@ -64,107 +81,160 @@ export default function Basket(props: BasketProps) {
     }
   }
 
+  if (authMember?.memberType === MemberType.SHOP) return null;
+
   return (
     <Box className={"hover-line"}>
       <IconButton
-        aria-label="cart"
-        id="basic-button"
-        aria-controls={open ? "basic-menu" : undefined}
+        className="basket-trigger"
+        aria-label={`Open cart, ${cartItems.length} item types`}
+        id="basket-button"
+        aria-controls={open ? "basket-menu" : undefined}
         aria-haspopup="true"
         aria-expanded={open ? "true" : undefined}
         onClick={handleClick}
       >
-        <Badge badgeContent={cartItems.length} color="secondary">
-          <img src={"/icons/shopping-cart.svg"} />
+        <Badge className="basket-badge" badgeContent={cartItems.length} color="primary">
+          <ShoppingCartIcon aria-hidden="true" />
         </Badge>
       </IconButton>
       <Menu
         anchorEl={anchorEl}
-        id="account-menu"
+        id="basket-menu"
         open={open}
         onClose={handleClose}
-        // onClick={handleClose}
-        slotProps={{
-          paper: {
-            elevation: 0,
-            sx: {
-              overflow: "visible",
-              filter: "drop-shadow(0px 2px 8px rgba(0,0,0,0.32))",
-              mt: 1.5,
-              "& .MuiAvatar-root": {
-                width: 32,
-                height: 32,
-                ml: -0.5,
-                mr: 1,
-              },
-              "&:before": {
-                content: '""',
-                display: "block",
-                position: "absolute",
-                top: 0,
-                right: 14,
-                width: 10,
-                height: 10,
-                bgcolor: "background.paper",
-                transform: "translateY(-50%) rotate(45deg)",
-                zIndex: 0,
-              },
-            },
+        PaperProps={{
+          elevation: 0,
+          sx: {
+            mt: 1.5,
+            width: 440,
+            maxWidth: "calc(100vw - 24px)",
+            overflow: "hidden",
+            border: "1px solid #E1E9E0",
+            borderRadius: "18px",
+            boxShadow: "0 16px 40px rgba(23, 48, 28, 0.18)",
           },
         }}
+        MenuListProps={{ className: "basket-menu-list" }}
         transformOrigin={{ horizontal: "right", vertical: "top" }}
         anchorOrigin={{ horizontal: "right", vertical: "bottom" }}
       >
-        <Stack className={"basket-frame"}>
-          <Box className={"all-check-box"}>
-            {cartItems.length === 0 ? (
-              <div>Cart is empty!</div>
-            ) : (
-              <Stack flexDirection={"row"}>
-                <div>Cart Products</div>
-                <DeleteForeverIcon
-                  sx={{ ml: "5px", cursor: "pointer" }}
-                  color={"primary"}
-                  onClick={() => onDeleteAll()}
-                />
-              </Stack>
+        <Box className="basket-frame">
+          <Box className="basket-header">
+            <Box>
+              <Typography className="basket-title">Your cart</Typography>
+              <Typography className="basket-subtitle">
+                {cartItems.length} {cartItems.length === 1 ? "item" : "items"}
+              </Typography>
+            </Box>
+            {cartItems.length > 0 && (
+              <Button
+                className="basket-clear-button"
+                startIcon={<DeleteForeverIcon />}
+                onClick={onDeleteAll}
+              >
+                Clear cart
+              </Button>
             )}
           </Box>
 
-          <Box className={"orders-main-wrapper"}>
-            <Box className={"orders-wrapper"}>
-              {cartItems.map((item: CartItem) => {
-                const imagePath = `${serverApi}/${item.image}`
-                return (<Box className={"basket-info-box"} key={item._id}>
-                  <div className={"cancel-btn"}>
-                    <CancelIcon color={"primary"} onClick={() => onDelete(item)} />
-                  </div>
-                  <img src={imagePath} className={"product-img"} />
-                  <span className={"product-name"}>{item.name}</span>
-                  <p className={"product-price"}>${item.price} x {item.quantity}</p>
-                  <Box sx={{ minWidth: 120 }}>
-                    <div className="col-2">
-                      <button onClick={() => onRemove(item)} className="remove">-</button>{" "}
-                      <button onClick={() => onAdd(item)} className="add">+</button>
-                    </div>
-                  </Box>
-                </Box>);
-              })}
+          {cartItems.length === 0 ? (
+            <Box className="basket-empty">
+              <ShoppingCartIcon className="basket-empty-icon" />
+              <Typography className="basket-empty-title">Your cart is empty</Typography>
+              <Typography className="basket-empty-copy">
+                Add fresh picks and they’ll show up here.
+              </Typography>
             </Box>
-          </Box>
-          {cartItems.length !== 0 ?
-            (
-              <Box className={"basket-order"}>
-                <span className={"price"}>Total: ${totalPrice} ({itemsPrice} + {shippingCost})</span>
-                <Button onClick={proceedOrderHandler} startIcon={<ShoppingCartIcon />} variant={"contained"}
+          ) : (
+            <>
+              <Box className="basket-items" role="list">
+                {cartItems.map((item: CartItem) => (
+                  <Box className="basket-item" key={item._id} role="listitem">
+                    <ImageWithPlaceholder
+                      src={item.image ? `${serverApi}/${item.image}` : undefined}
+                      className="basket-item-image"
+                      alt={item.name}
+                    />
+                    <Box className="basket-item-details">
+                      <Typography className="basket-item-name">{item.name}</Typography>
+                      <Typography className="basket-item-price">
+                        {currencyFormatter.format(item.price)}
+                        {item.productUnit
+                          ? ` / ${getProductPriceUnitLabel(item.productUnit)}`
+                          : " each"}
+                      </Typography>
+                      <Typography className="basket-item-line-total">
+                        {currencyFormatter.format(
+                          getProductPriceForQuantity(item.price, item.quantity, item.productUnit),
+                        )}
+                      </Typography>
+                    </Box>
+                    <Box className="basket-quantity">
+                      <IconButton
+                        className="basket-quantity-button"
+                        aria-label={`Decrease ${item.name} by ${formatProductQuantity(
+                          getProductQuantityStep(item.productUnit),
+                          item.productUnit,
+                        )}`}
+                        onClick={() => onRemove(item)}
+                        size="small"
+                      >
+                        <RemoveIcon fontSize="small" />
+                      </IconButton>
+                      <span className="basket-quantity-value">
+                        {formatProductQuantity(item.quantity, item.productUnit)}
+                      </span>
+                      <IconButton
+                        className="basket-quantity-button"
+                        aria-label={`Increase ${item.name} by ${formatProductQuantity(
+                          getProductQuantityStep(item.productUnit),
+                          item.productUnit,
+                        )}`}
+                        onClick={() => onAdd(item)}
+                        size="small"
+                      >
+                        <AddIcon fontSize="small" />
+                      </IconButton>
+                    </Box>
+                    <IconButton
+                      className="basket-remove-button"
+                      aria-label={`Remove ${item.name} from cart`}
+                      onClick={() => onDelete(item)}
+                      size="small"
+                    >
+                      <CloseRoundedIcon fontSize="small" />
+                    </IconButton>
+                  </Box>
+                ))}
+              </Box>
+
+              <Box className="basket-summary">
+                <Box className="basket-summary-line">
+                  <span>Subtotal</span>
+                  <span>{currencyFormatter.format(itemsPrice)}</span>
+                </Box>
+                <Box className="basket-summary-line">
+                  <span>Delivery</span>
+                  <span>{shippingCost === 0 ? "Free" : currencyFormatter.format(shippingCost)}</span>
+                </Box>
+                <Box className="basket-summary-total">
+                  <span>Total</span>
+                  <span>{currencyFormatter.format(totalPrice)}</span>
+                </Box>
+                <Button
+                  className="basket-order-button"
+                  onClick={proceedOrderHandler}
+                  startIcon={<ShoppingCartIcon />}
+                  variant="contained"
+                  fullWidth
                 >
-                  Order
+                  Place order
                 </Button>
               </Box>
-            ) : (""
-
-            )}
-        </Stack>
+            </>
+          )}
+        </Box>
       </Menu>
     </Box>
   );

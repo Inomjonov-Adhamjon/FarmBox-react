@@ -26,6 +26,10 @@
   color: rgb(112, 76, 182);
 }
 
+.swal2-container {
+  z-index: 2000 !important;
+}
+
 @keyframes App-logo-float {
   0% {
     transform: translateY(0);

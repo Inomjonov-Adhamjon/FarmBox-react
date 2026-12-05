@@ -1,7 +1,8 @@
 import axios from "axios";
 import { serverApi } from "../../lib/config";
-import { Order, OrderInquiry, OrderItemInput, OrderUpdateInput } from "../../lib/types/order";
+import { Order, OrderInquiry, OrderItemInput, OrderUpdateInput, StoreOrder } from "../../lib/types/order";
 import { CartItem } from "../../lib/types/search";
+import { getPricePerBaseUnit } from "../../lib/enums/product.enum";
 
 
 
@@ -17,7 +18,7 @@ class OrderService {
             const orderItems: OrderItemInput[] = input.map((cartItem: CartItem) => {
                 return {
                     itemQuantity: cartItem.quantity,
-                    itemPrice: cartItem.price,
+                    itemPrice: getPricePerBaseUnit(cartItem.price, cartItem.productUnit),
                     productId: cartItem._id
 
                 };
@@ -60,6 +61,32 @@ class OrderService {
         } catch (err) {
             console.log("error, updateOrder", err);
             throw err
+        }
+    }
+
+    public async getStoreOrders(): Promise<StoreOrder[]> {
+        try {
+            const result = await axios.get(`${this.path}/storeOrder/all`, {
+                withCredentials: true,
+            });
+            return result.data;
+        } catch (err) {
+            console.log("error, getStoreOrders:", err);
+            throw err;
+        }
+    }
+
+    public async updateStoreOrder(orderId: string, storeOrderStatus: OrderUpdateInput["orderStatus"]): Promise<StoreOrder> {
+        try {
+            const result = await axios.post(
+                `${this.path}/storeOrder/update/${orderId}`,
+                { storeOrderStatus },
+                { withCredentials: true }
+            );
+            return result.data.order;
+        } catch (err) {
+            console.log("error, updateStoreOrder:", err);
+            throw err;
         }
     }
 

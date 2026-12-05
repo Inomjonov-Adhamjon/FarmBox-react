@@ -1,41 +1,45 @@
-import React, { useEffect } from "react";
-import { Container, Stack, Box } from "@mui/material";
+import React, { useEffect, useState } from "react";
+import { Box, Button, Chip, CircularProgress, Container, Divider, Typography } from "@mui/material";
 import { Swiper, SwiperSlide } from "swiper/react";
 import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
-import Divider from "../../components/divider";
-import Button from "@mui/material/Button";
-import Rating from "@mui/material/Rating";
-import { useParams } from "react-router-dom"; // @ts-ignore
-import { FreeMode, Navigation, Thumbs } from "swiper";// @ts-ignore
-import "swiper/css"; // @ts-ignore
-import "swiper/css/free-mode";// @ts-ignore
-import "swiper/css/navigation";// @ts-ignore
-import "swiper/css/thumbs";
+import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
+import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
+import { useParams, Link as RouterLink } from "react-router-dom";
+import { Navigation } from "swiper";
+import "swiper/css";
+import "swiper/css/navigation";
 
 import { useDispatch, useSelector } from "react-redux";
 import { Dispatch } from "@reduxjs/toolkit";
-import { setChosenProduct, setRestaurant } from "./slice";
+import { setChosenProduct } from "./slice";
+import {
+  formatProductQuantity,
+  getProductPriceUnitLabel,
+  getProductQuantityStep,
+  ProductUnit,
+} from "../../../lib/enums/product.enum";
 import { createSelector } from "reselect"
-import { retrieveChosenProduct, retrieveProducts, retrieveRestaurant } from "./selector";
-import { Product } from "../../../lib/types/product";
+import { retrieveChosenProduct, retrieveProducts } from "./selector";
+import { retrieveNewProducts, retrievePopularProducts } from "../homePage/selector";
 import ProductService from "../../services/Product.Service";
 import MemberService from "../../services/Member.Service";
-import { Member } from "../../../lib/types/member";
+import { Store } from "../../../lib/types/member";
 import { serverApi } from "../../../lib/config";
 import { CartItem } from "../../../lib/types/search";
+import { useGlobals } from "../../hooks/useGlobals";
+import { MemberType } from "../../../lib/enums/member.enum";
 
 /** REDUX SLICE & SELECTOR **/
-const actionDispatch = (dispatch: Dispatch) => ({
-  setRestaurant: (data: Member) => dispatch(setRestaurant(data)),
-  setChosenProduct: (data: Product) => dispatch(setChosenProduct(data)),
-
-});
-const chosenProductRetviever = createSelector(retrieveChosenProduct, (chosenProduct) => ({
-  chosenProduct,
-}));
-const restaurantRetviever = createSelector(retrieveRestaurant, (restaurant) => ({
-  restaurant,
-}));
+const productsRetviever = createSelector(
+  retrieveChosenProduct,
+  retrievePopularProducts,
+  retrieveNewProducts,
+  retrieveProducts,
+  (chosenProduct, popularProducts, newProducts, products) => ({
+    chosenProduct,
+    cachedProducts: [...popularProducts, ...newProducts, ...products],
+  }),
+);
 
 interface ChosenProductsProps {
   onAdd: (item: CartItem) => void
@@ -45,95 +49,227 @@ interface ChosenProductsProps {
 
 export default function ChosenProduct(props: ChosenProductsProps) {
   const { onAdd } = props
+  const { authMember } = useGlobals();
+  const canAddToBasket = authMember?.memberType !== MemberType.SHOP;
   const { productId } = useParams<{ productId: string }>();
-  const { setRestaurant, setChosenProduct } = actionDispatch(useDispatch());
-  const { chosenProduct } = useSelector(chosenProductRetviever)
-  const { restaurant } = useSelector(restaurantRetviever)
-
+  const dispatch = useDispatch<Dispatch>();
+  const { chosenProduct, cachedProducts } = useSelector(productsRetviever)
+  const [store, setStore] = useState<Store | null>(null);
+  const [isProductLoading, setIsProductLoading] = useState(true);
+  const [productLoadError, setProductLoadError] = useState(false);
 
   useEffect(() => {
-    const product = new ProductService();
-    product
+    const cachedProduct =
+      chosenProduct?._id === productId
+        ? chosenProduct
+        : cachedProducts.find((product) => product._id === productId);
+
+    if (cachedProduct) {
+      if (chosenProduct?._id !== productId) {
+        dispatch(setChosenProduct(cachedProduct));
+      }
+      setIsProductLoading(false);
+      setProductLoadError(false);
+      return;
+    }
+
+    let isMounted = true;
+    setIsProductLoading(true);
+    setProductLoadError(false);
+    new ProductService()
       .getProduct(productId)
-      .then(
-        data => setChosenProduct(data)
-      )
-      .catch(
-        (err) => { console.log("error:", err) }
-      )
+      .then((product) => {
+        if (!isMounted) return;
+        dispatch(setChosenProduct(product));
+      })
+      .catch((error) => {
+        console.error("Could not load product detail:", error);
+        if (isMounted) setProductLoadError(true);
+      })
+      .finally(() => {
+        if (isMounted) setIsProductLoading(false);
+      });
 
-    const member = new MemberService();
-    member
-      .getRestaurant()
-      .then(data => setRestaurant(data))
-      .catch((err) => { console.log("error:", err) })
+    return () => {
+      isMounted = false;
+    };
+  }, [cachedProducts, chosenProduct, dispatch, productId]);
 
+  useEffect(() => {
+    const product = chosenProduct?._id === productId ? chosenProduct : null;
 
+    if (!product?.storeId) {
+      setStore(null);
+      return;
+    }
 
-  }, [])
+    let isMounted = true;
+    setStore(null);
+    new MemberService()
+      .getStoreById(product.storeId)
+      .then((productStore) => {
+        if (isMounted) setStore(productStore);
+      })
+      .catch((error) => {
+        console.error("Could not load product store:", error);
+      });
 
-  if (!chosenProduct) return null
-  return (
-    <div className={"chosen-product"}>
-      <Box className={"title"}>Product Detail</Box>
-      <Container className={"product-container"}>
-        <Stack className={"chosen-product-slider"}>
-          <Swiper
-            loop={true}
-            spaceBetween={10}
-            navigation={true}
-            modules={[FreeMode, Navigation, Thumbs]}
-            className="swiper-area"
+    return () => {
+      isMounted = false;
+    };
+  }, [chosenProduct, productId]);
+
+  const product = chosenProduct?._id === productId ? chosenProduct : null;
+  if (!product) {
+    return (
+      <main className="chosen-product">
+        <Container maxWidth="lg" className="product-detail-container">
+          <Box
+            className="product-detail-feedback"
+            role={productLoadError ? "alert" : "status"}
           >
-            {chosenProduct?.productImages.map(
-              (ele: string, index: number) => {
-                const imagePath = `${serverApi}/${ele}`
-                return (
-                  <SwiperSlide key={index}>
-                    <img className="slider-image" src={imagePath} />
-                  </SwiperSlide>
-                );
-              },
+            {isProductLoading ? (
+              <>
+                <CircularProgress size={30} />
+                <Typography>Loading product details...</Typography>
+              </>
+            ) : (
+              <>
+                <Typography variant="h2">
+                  {productLoadError ? "We couldn’t load this product" : "Product not found"}
+                </Typography>
+                <Typography color="text.secondary">
+                  {productLoadError
+                    ? "Please try again in a moment."
+                    : "This product may no longer be available."}
+                </Typography>
+                <Button component={RouterLink} to="/products" variant="outlined">
+                  Browse products
+                </Button>
+              </>
             )}
-          </Swiper>
-        </Stack>
-        <Stack className={"chosen-product-info"}>
-          <Box className={"info-box"}>
-            <strong className={"product-name"}>{chosenProduct.productName}</strong>
-            <span className={"resto-name"}>{restaurant?.memberNick}</span>
-            <span className={"resto-name"}>{restaurant?.memberPhone}</span>
-            <Box className={"rating-box"}>
-              <Rating name="half-rating" defaultValue={2.5} precision={0.5} />
-              <div className={"evaluation-box"}>
-                <div className={"product-view"}>
-                  <RemoveRedEyeIcon sx={{ mr: "10px" }} />
-                  <span>{chosenProduct?.productViews}</span>
-                </div>
-              </div>
-            </Box>
-            <p className={"product-desc"}>{chosenProduct?.productDesc ? chosenProduct?.productDesc : "No Description"}</p>
-            <Divider height="1" width="100%" bg="#000000" />
-            <div className={"product-price"}>
-              <span>Price:</span>
-              <span>${chosenProduct?.productPrice}</span>
-            </div>
-            <div className={"button-box"}>
-              <Button variant="contained"
-                onClick={(e) => {
-                  onAdd({
-                    _id: chosenProduct._id,
-                    quantity: 1,
-                    name: chosenProduct.productName,
-                    price: chosenProduct.productPrice,
-                    image: chosenProduct.productImages[0]
-                  })
-                  e.stopPropagation();
-                }}
-              >Add To Basket</Button>
-            </div>
           </Box>
-        </Stack>
+        </Container>
+      </main>
+    );
+  }
+
+  const quantityStep = getProductQuantityStep(product.productUnit);
+  const hasSellableQuantity = product.productLeftCount >= quantityStep;
+  const addToCartLabel = product.productUnit === ProductUnit.GRAM ? "Add 100 g to cart" : "Add to cart";
+  const productImages = product.productImages ?? [];
+
+  return (
+    <main className="chosen-product">
+      <Container maxWidth="lg" className="product-detail-container">
+        <div className="product-detail-heading">
+          <p className="product-detail-eyebrow">FarmBox selection</p>
+          <h1>Product details</h1>
+        </div>
+        <div className="product-detail-grid">
+          <section className="product-detail-gallery" aria-label="Product images">
+            {productImages.length > 0 ? (
+              <Swiper
+                loop={productImages.length > 1}
+                navigation={productImages.length > 1}
+                modules={[Navigation]}
+                className="product-detail-swiper"
+              >
+                {productImages.map((image, index) => (
+                  <SwiperSlide key={`${image}-${index}`}>
+                    <img
+                      className="product-detail-image"
+                      src={`${serverApi}/${image}`}
+                      alt={`${product.productName} ${index + 1}`}
+                    />
+                  </SwiperSlide>
+                ))}
+              </Swiper>
+            ) : (
+              <div className="product-detail-image-empty">No product image available</div>
+            )}
+          </section>
+
+          <section className="product-detail-card" aria-label="Product information">
+            <div className="product-detail-meta">
+              <Chip
+                className="product-detail-category"
+                label={product.productType.toLowerCase()}
+                size="small"
+              />
+              <span className="product-detail-views">
+                <RemoveRedEyeIcon aria-hidden="true" />
+                {product.productViews} views
+              </span>
+            </div>
+
+            <Typography component="h2" className="product-detail-name">
+              {product.productName}
+            </Typography>
+
+            {store && (
+              <div className="product-detail-store">
+                <StorefrontOutlinedIcon aria-hidden="true" />
+                <div>
+                  <span className="product-detail-store-label">Sold by</span>
+                  <strong>{store.storeName}</strong>
+                </div>
+                <a href={`tel:${store.storePhone}`}>
+                  <PhoneOutlinedIcon aria-hidden="true" />
+                  {store.storePhone}
+                </a>
+              </div>
+            )}
+
+            <p className="product-detail-description">
+              {product.productDesc?.trim() || "No description provided for this product."}
+            </p>
+
+            <Divider />
+
+            <div className="product-detail-purchase">
+              <div>
+                <span className="product-detail-price-label">
+                  Price per {getProductPriceUnitLabel(product.productUnit)}
+                </span>
+                <strong className="product-detail-price">${Number(product.productPrice).toFixed(2)}</strong>
+              </div>
+              <span className="product-detail-stock">
+                {product.productLeftCount > 0
+                  ? `${formatProductQuantity(product.productLeftCount, product.productUnit)} available`
+                  : "Out of stock"}
+              </span>
+            </div>
+
+            <div className="product-detail-action">
+              <Button
+                className="product-detail-add-button"
+                variant="contained"
+                disabled={!canAddToBasket || !hasSellableQuantity}
+                onClick={() => onAdd({
+                  _id: product._id,
+                  quantity: quantityStep,
+                  name: product.productName,
+                  price: product.productPrice,
+                  image: productImages[0] ?? "",
+                  productUnit: product.productUnit,
+                })}
+              >
+                {product.productLeftCount === 0
+                  ? "Out of stock"
+                  : product.productLeftCount < quantityStep
+                    ? `Minimum ${formatProductQuantity(quantityStep, product.productUnit)}`
+                  : addToCartLabel}
+              </Button>
+              {!canAddToBasket && product.productLeftCount > 0 && (
+                <span className="product-detail-action-note">
+                  Store accounts can’t add items to a basket.
+                </span>
+              )}
+            </div>
+          </section>
+        </div>
       </Container>
-    </div>
+    </main>
   );
 }

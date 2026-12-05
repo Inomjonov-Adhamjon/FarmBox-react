@@ -1,22 +1,28 @@
 import { Box, Stack } from "@mui/material";
+import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
+import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 import { Swiper, SwiperSlide } from "swiper/react"; // @ts-ignore
 import SwiperCore, { Autoplay, Navigation, Pagination } from "swiper";
-import { plans } from "../../../lib/data/plans";
+import { events } from "../../../lib/data/plans";
 
 SwiperCore.use([Autoplay, Navigation, Pagination]);
 
 export default function Events() {
     return (
-        <div className={"events-frame"}>
-            <Stack className={"events-main"}>
-                <Box className={"events-text"}>
-                    <span className={"category-title"}>Events</span>
+        <div className="events-frame">
+            <Stack className="events-main">
+                <Box className="events-text">
+                    <span className="home-product-section-title">What's Happening at FarmBox?</span>
+                    <Box component="p" className="home-product-section-description">
+                        Discover seasonal celebrations, special offers, and stories from our local farming community.
+                    </Box>
+                    <Box className="home-product-section-underline" aria-hidden="true" />
                 </Box>
 
                 <Swiper
-                    className={"events-info swiper-wrapper"}
-                    slidesPerView={"auto"}
-                    centeredSlides={true}
+                    className="events-info"
+                    slidesPerView="auto"
+                    centeredSlides
                     spaceBetween={30}
                     navigation={{
                         nextEl: ".swiper-button-next",
@@ -31,35 +37,15 @@ export default function Events() {
                         disableOnInteraction: true,
                     }}
                 >
-                    {plans.map((value, number) => {
+                    {events.map((value) => {
                         return (
-                            <SwiperSlide key={number} className={"events-info-frame"}>
-                                <div className={"events-img"}>
-                                    <img src={value.img} className={"events-img"} alt="" />
-                                </div>
-                                <Box className={"events-desc"}>
-                                    <Box className={"events-bott"}>
-                                        <Box className={"bott-left"}>
-                                            <div className={"event-title-speaker"}>
-                                                <strong>{value.title}</strong>
-                                                <div className={"event-organizator"}>
-                                                    <img src={"/icons/speaker.svg"} alt="icon" />
-                                                    <p className={"spec-text-author"}>{value.author}</p>
-                                                </div>
-                                            </div>
-
-                                            <p className={"text-desc"}> {value.desc} </p>
-
-                                            <div className={"bott-info"}>
-                                                <div className={"bott-info-main"}>
-                                                    <img src={"/icons/calendar.svg"} alt="calendar-icn" />
-                                                    {value.date}
-                                                </div>
-                                                <div className={"bott-info-main"}>
-                                                    <img src={"/icons/location.svg"} alt="location-icn" />
-                                                    {value.location}
-                                                </div>
-                                            </div>
+                            <SwiperSlide key={value.title} className="events-info-frame">
+                                <img src={value.img} className="events-img" alt={value.title} />
+                                <Box className="events-desc">
+                                    <Box className="events-bott">
+                                        <Box className="bott-left">
+                                            <strong className="event-title">{value.title}</strong>
+                                            <p className="text-desc">{value.desc}</p>
                                         </Box>
                                     </Box>
                                 </Box>
@@ -68,18 +54,9 @@ export default function Events() {
                     })}
                 </Swiper>
                 <Box className={"prev-next-frame"}>
-                    <img
-                        src={"/icons/arrow-right.svg"}
-                        className={"swiper-button-prev"}
-                        alt="arrow-icn"
-                    />
+                    <ArrowBackIosNewIcon className="swiper-button-prev" aria-label="Previous event" />
                     <div className={"dot-frame-pagination swiper-pagination"}></div>
-                    <img
-                        src={"/icons/arrow-right.svg"}
-                        className={"swiper-button-next"}
-                        style={{ transform: "rotate(-180deg)" }}
-                        alt="arrow-icn"
-                    />
+                    <ArrowForwardIosIcon className="swiper-button-next" aria-label="Next event" />
                 </Box>
             </Stack>
         </div>

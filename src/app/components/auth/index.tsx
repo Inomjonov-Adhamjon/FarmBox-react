@@ -1,241 +1,530 @@
 import React, { useState } from "react";
-import { makeStyles } from "@material-ui/core/styles";
-import Modal from "@material-ui/core/Modal";
-import Backdrop from "@material-ui/core/Backdrop";
-import Fade from "@material-ui/core/Fade";
-import { Fab, Stack, TextField } from "@mui/material";
-import styled from "styled-components";
-import LoginIcon from "@mui/icons-material/Login";
-import { T } from "../../../lib/types/common";
+import {
+  ArrowBack,
+  LockOutlined,
+  LocationOnOutlined,
+  PersonOutline,
+  PhoneOutlined,
+  StorefrontOutlined,
+  Visibility,
+  VisibilityOff,
+} from "@mui/icons-material";
+import {
+  Backdrop,
+  Box,
+  Button,
+  Fade,
+  IconButton,
+  InputAdornment,
+  MenuItem,
+  Modal,
+  TextField,
+  ToggleButton,
+  ToggleButtonGroup,
+  Typography,
+} from "@mui/material";
 import { Messages } from "../../../lib/config";
-import { LoginInput, MemberInput } from "../../../lib/types/member";
-import MemberService from "../../services/Member.Service";
-import { sweetErrorHandling } from "../../../lib/sweetAlert";
+import { MemberType, StoreType } from "../../../lib/enums/member.enum";
+import { LoginInput, MemberInput, StoreInput, StoreLoginInput } from "../../../lib/types/member";
+import { sweetErrorHandling, sweetTopSuccessAlert } from "../../../lib/sweetAlert";
 import { useGlobals } from "../../hooks/useGlobals";
+import MemberService from "../../services/Member.Service";
+import "../../../css/auth.css";
 
-const useStyles = makeStyles((theme) => ({
-  modal: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  paper: {
-    backgroundColor: theme.palette.background.paper,
-    border: "2px solid #000",
-    boxShadow: theme.shadows[5],
-    padding: theme.spacing(2, 2, 2),
-  },
-}));
+type AccountType = MemberType.USER | MemberType.SHOP;
 
-const ModalImg = styled.img`
-  width: 62%;
-  height: 100%;
-  border-radius: 10px;
-  background: #000;
-  margin-top: 9px;
-  margin-left: 10px;
-`;
+const storeTypeLabels: Record<StoreType, string> = {
+  [StoreType.FRUIT_STORE]: "Fruit",
+  [StoreType.VEGETABLE_STORE]: "Vegetables",
+  [StoreType.MEAT_STORE]: "Meat",
+  [StoreType.DAIRY_STORE]: "Dairy",
+  [StoreType.BREAD_STORE]: "Bakery",
+};
 
 interface AuthenticationModalProps {
   signupOpen: boolean;
   loginOpen: boolean;
   handleSignupClose: () => void;
   handleLoginClose: () => void;
+  handleSignupOpen: () => void;
+  handleLoginOpen: () => void;
 }
 
 export default function AuthenticationModal(props: AuthenticationModalProps) {
-  const { signupOpen, loginOpen, handleSignupClose, handleLoginClose } = props;
-  const classes = useStyles();
-  const [memberNick, setMemberNick] = useState<string>("")
-  const [memberPhone, setMemberPhone] = useState<string>("");
-  const [memberPassword, setMemberPassword] = useState<string>("");
+  const {
+    signupOpen,
+    loginOpen,
+    handleSignupClose,
+    handleLoginClose,
+    handleSignupOpen,
+    handleLoginOpen,
+  } = props;
   const { setAuthMember } = useGlobals();
-  /** HANDLERS **/
+  const isOpen = signupOpen || loginOpen;
 
-  const handleUserName = (e: T) => {
-    setMemberNick(e.target.value)
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isErrorAlertOpen, setIsErrorAlertOpen] = useState(false);
+  const [signupName, setSignupName] = useState("");
+  const [signupPhone, setSignupPhone] = useState("");
+  const [signupAddress, setSignupAddress] = useState("");
+  const [signupPassword, setSignupPassword] = useState("");
+  const [signupPasswordConfirm, setSignupPasswordConfirm] = useState("");
+  const [loginName, setLoginName] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [signupType, setSignupType] = useState<AccountType>(MemberType.USER);
+  const [loginType, setLoginType] = useState<AccountType>(MemberType.USER);
+  const [storeType, setStoreType] = useState<StoreType | "">("");
+  const [showSignupPassword, setShowSignupPassword] = useState(false);
+  const [showSignupPasswordConfirm, setShowSignupPasswordConfirm] = useState(false);
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
 
-  }
-  const handlePhone = (e: T) => {
-    setMemberPhone(e.target.value)
-
-  }
-  const handlePassword = (e: T) => {
-    setMemberPassword(e.target.value)
-
+  const clearSignupFields = () => {
+    setSignupName("");
+    setSignupPhone("");
+    setSignupAddress("");
+    setSignupPassword("");
+    setSignupPasswordConfirm("");
+    setStoreType("");
+    setShowSignupPassword(false);
+    setShowSignupPasswordConfirm(false);
   };
-  const handelPasswordKeyDown = (e: T) => {
-    if (e.key === "Enter" && signupOpen) {
-      handleSignupRequest().then()
-    } else if (e.key === "Enter" && loginOpen) {
-      handleLoginRequest().then()
 
+  const clearLoginFields = () => {
+    setLoginName("");
+    setLoginPassword("");
+    setShowLoginPassword(false);
+  };
+
+  const closeAuth = () => {
+    handleSignupClose();
+    handleLoginClose();
+    clearSignupFields();
+    clearLoginFields();
+  };
+
+  const showAuthError = async (err: unknown) => {
+    setIsErrorAlertOpen(true);
+    await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
+    try {
+      await sweetErrorHandling(err);
+    } finally {
+      setIsErrorAlertOpen(false);
     }
-  }
+  };
 
   const handleSignupRequest = async () => {
+    setIsSubmitting(true);
     try {
-      const isFulfill = memberNick !== "" && memberPhone !== "" && memberPassword !== "";
-      if (!isFulfill) throw new Error(Messages.error3);
+      const name = signupName.trim();
+      const phone = signupPhone.trim();
+      const address = signupAddress.trim();
+      if (!name || !phone || !address || !signupPassword.trim() || !signupPasswordConfirm.trim()) {
+        throw new Error(Messages.error3);
+      }
+      if (signupPassword !== signupPasswordConfirm) {
+        throw new Error("Passwords do not match.");
+      }
 
-      const signupInput: MemberInput = {
-        memberNick: memberNick,
-        memberPhone: memberPhone,
-        memberPassword: memberPassword,
-      };
+      let signupInput: MemberInput | StoreInput;
+      if (signupType === MemberType.SHOP) {
+        if (!storeType) throw new Error(Messages.error3);
+        signupInput = {
+          memberType: MemberType.SHOP,
+          storeName: name,
+          storePhone: phone,
+          storeAddress: address,
+          storePassword: signupPassword,
+          storeType,
+        };
+      } else {
+        signupInput = {
+          memberType: MemberType.USER,
+          memberName: name,
+          memberPhone: phone,
+          memberAddress: address,
+          memberPassword: signupPassword,
+        };
+      }
 
-      const member = new MemberService()
-      const result = await member.signup(signupInput);
-
+      const result = await new MemberService().signup(signupInput);
       setAuthMember(result);
-      handleSignupClose();
+      closeAuth();
     } catch (err) {
-      console.log(err);
-      handleSignupClose();
-      sweetErrorHandling(err).then().catch()
-
+      console.error("Could not sign up:", err);
+      setIsSubmitting(false);
+      clearSignupFields();
+      await showAuthError(err);
+      return;
+    } finally {
+      setIsSubmitting(false);
     }
-  };
 
+    await sweetTopSuccessAlert("Signed up successfully", 1500);
+  };
 
   const handleLoginRequest = async () => {
+    setIsSubmitting(true);
     try {
-      const isFulfill = memberNick !== "" && memberPassword !== "";
-      if (!isFulfill) throw new Error(Messages.error3);
+      const name = loginName.trim();
+      if (!name || !loginPassword.trim()) throw new Error(Messages.error3);
 
-      const loginInput: LoginInput = {
-        memberNick: memberNick,
-        memberPassword: memberPassword,
-      };
+      const loginInput: LoginInput | StoreLoginInput = loginType === MemberType.SHOP
+        ? {
+          memberType: MemberType.SHOP,
+          storeName: name,
+          storePassword: loginPassword,
+        }
+        : {
+          memberType: MemberType.USER,
+          memberName: name,
+          memberPassword: loginPassword,
+        };
 
-      const member = new MemberService()
-      const result = await member.login(loginInput);
-
+      const result = await new MemberService().login(loginInput);
       setAuthMember(result);
-      handleLoginClose();
+      closeAuth();
     } catch (err) {
-      console.log(err);
-      handleLoginClose();
-      sweetErrorHandling(err).then().catch()
-
+      console.error("Could not log in:", err);
+      setIsSubmitting(false);
+      clearLoginFields();
+      await showAuthError(err);
+      return;
+    } finally {
+      setIsSubmitting(false);
     }
+
+    await sweetTopSuccessAlert("Logged in successfully", 1500);
   };
 
+  const handleSignupSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void handleSignupRequest();
+  };
 
+  const handleLoginSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void handleLoginRequest();
+  };
+
+  const handleSignupTypeChange = (_event: React.MouseEvent<HTMLElement>, value: AccountType | null) => {
+    if (value) setSignupType(value);
+  };
+
+  const handleLoginTypeChange = (_event: React.MouseEvent<HTMLElement>, value: AccountType | null) => {
+    if (value) setLoginType(value);
+  };
+
+  const passwordAdornment = (visible: boolean, onToggle: () => void, label: string) => (
+    <InputAdornment position="end">
+      <IconButton
+        aria-label={visible ? `Hide ${label}` : `Show ${label}`}
+        onClick={onToggle}
+        edge="end"
+        size="small"
+        type="button"
+      >
+        {visible ? <VisibilityOff /> : <Visibility />}
+      </IconButton>
+    </InputAdornment>
+  );
 
   return (
-    <div>
-      <Modal
-        aria-labelledby="transition-modal-title"
-        aria-describedby="transition-modal-description"
-        className={classes.modal}
-        open={signupOpen}
-        onClose={handleSignupClose}
-        closeAfterTransition
-        BackdropComponent={Backdrop}
-        BackdropProps={{
-          timeout: 500,
-        }}
-      >
-        <Fade in={signupOpen}>
-          <Stack
-            className={classes.paper}
-            direction={"row"}
-            sx={{ width: "800px" }}
-          >
-            <ModalImg src={"/img/auth.webp"} alt="camera" />
-            <Stack sx={{ marginLeft: "69px", alignItems: "center" }}>
-              <h2>Signup Form</h2>
-              <TextField
-                sx={{ marginTop: "7px" }}
-                id="outlined-basic"
-                label="username"
-                variant="outlined"
-                onChange={handleUserName}
-              />
-              <TextField
-                sx={{ my: "17px" }}
-                id="outlined-basic"
-                label="phone number"
-                variant="outlined"
-                onChange={handlePhone}
-              />
-              <TextField
-                id="outlined-basic"
-                label="password"
-                variant="outlined"
-                onChange={handlePassword}
-                onKeyDown={handelPasswordKeyDown}
-              />
-              <Fab
-                sx={{ marginTop: "30px", width: "120px" }}
-                variant="extended"
-                color="primary"
-                onClick={handleSignupRequest}
-              >
-                <LoginIcon sx={{ mr: 1 }} />
-                Signup
-              </Fab>
-            </Stack>
-          </Stack>
-        </Fade>
-      </Modal>
-
-      <Modal
-        aria-labelledby="transition-modal-title"
-        aria-describedby="transition-modal-description"
-        className={classes.modal}
-        open={loginOpen}
-        onClose={handleLoginClose}
-        closeAfterTransition
-        BackdropComponent={Backdrop}
-        BackdropProps={{
-          timeout: 500,
-        }}
-      >
-        <Fade in={loginOpen}>
-          <Stack
-            className={classes.paper}
-            direction={"row"}
-            sx={{ width: "700px" }}
-          >
-            <ModalImg src={"/img/auth.webp"} alt="camera" />
-            <Stack
-              sx={{
-                marginLeft: "65px",
-                marginTop: "25px",
-                alignItems: "center",
+    <Modal
+      open={isOpen}
+      onClose={closeAuth}
+      disableEnforceFocus={isErrorAlertOpen}
+      closeAfterTransition
+      className="auth-modal-root"
+      aria-labelledby="auth-dialog-title"
+      BackdropComponent={Backdrop}
+      BackdropProps={{
+        timeout: 250,
+        sx: { backgroundColor: "rgba(0, 0, 0, 0.45)" },
+      }}
+    >
+      <Fade in={isOpen}>
+        <Box
+          className={`auth-stage ${signupOpen ? "auth-stage-signup" : "auth-stage-login"}`}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="auth-dialog-title"
+        >
+          {!signupOpen && loginOpen && (
+            <section className="auth-card auth-login-card" aria-label="Log in">
+            <div
+              className="auth-login-cover"
+              style={{
+                backgroundImage:
+                  'linear-gradient(rgba(6, 28, 17, 0.16), rgba(6, 28, 17, 0.22)), url("/images/login%20signup%20leaves.jpg")',
               }}
             >
-              <h2>Login Form</h2>
-              <TextField
-                id="outlined-basic"
-                label="username"
-                variant="outlined"
-                sx={{ my: "10px" }}
-                onChange={handleUserName}
-              />
-              <TextField
-                id={"outlined-basic"}
-                label={"password"}
-                variant={"outlined"}
-                type={"password"}
-                onChange={handlePassword}
-                onKeyDown={handelPasswordKeyDown}
-              />
-              <Fab
-                sx={{ marginTop: "27px", width: "120px" }}
-                variant={"extended"}
-                color={"primary"}
-                onClick={handleLoginRequest}
+              <img className="auth-brand-mark" src="/icons2/main-icon.png" alt="FarmBox" />
+            </div>
+            <div className="auth-login-content">
+              <Typography id="auth-dialog-title" component="h1" className="auth-title">
+                Welcome Back
+              </Typography>
+              <Typography className="auth-subtitle">Log in to your account</Typography>
+
+              <ToggleButtonGroup
+                exclusive
+                size="small"
+                value={loginType}
+                onChange={handleLoginTypeChange}
+                className="auth-account-toggle"
+                aria-label="Account type"
               >
-                <LoginIcon sx={{ mr: 1 }} />
-                Login
-              </Fab>
-            </Stack>
-          </Stack>
-        </Fade>
-      </Modal>
-    </div>
+                <ToggleButton value={MemberType.USER}>Member</ToggleButton>
+                <ToggleButton value={MemberType.SHOP}>Store</ToggleButton>
+              </ToggleButtonGroup>
+
+              <Box
+                component="form"
+                className="auth-form auth-login-form"
+                autoComplete="off"
+                onSubmit={handleLoginSubmit}
+              >
+                <TextField
+                  className="auth-input"
+                  placeholder={loginType === MemberType.SHOP ? "Store name" : "Username"}
+                  inputProps={{ "aria-label": loginType === MemberType.SHOP ? "Store name" : "Username" }}
+                  autoComplete="off"
+                  value={loginName}
+                  onChange={(event) => setLoginName(event.target.value)}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <PersonOutline />
+                      </InputAdornment>
+                    ),
+                  }}
+                  fullWidth
+                  required
+                />
+                <TextField
+                  className="auth-input"
+                  placeholder="Password"
+                  inputProps={{ "aria-label": "Password" }}
+                  type={showLoginPassword ? "text" : "password"}
+                  autoComplete="off"
+                  value={loginPassword}
+                  onChange={(event) => setLoginPassword(event.target.value)}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <LockOutlined />
+                      </InputAdornment>
+                    ),
+                    endAdornment: passwordAdornment(
+                      showLoginPassword,
+                      () => setShowLoginPassword((visible) => !visible),
+                      "password",
+                    ),
+                  }}
+                  fullWidth
+                  required
+                />
+                <Typography className="auth-forgot-password">Forgot Password?</Typography>
+                <Button className="auth-submit-button" variant="contained" type="submit" fullWidth disabled={isSubmitting}>
+                  {isSubmitting ? "Logging in..." : "Log In"}
+                </Button>
+              </Box>
+
+              <Typography className="auth-switch-prompt">
+                Don&apos;t have an account?{" "}
+                <button type="button" onClick={handleSignupOpen}>
+                  Sign up
+                </button>
+              </Typography>
+            </div>
+            </section>
+          )}
+
+          {signupOpen && (
+            <section className="auth-card auth-signup-card" aria-label="Sign up">
+            <IconButton className="auth-back-button" aria-label="Close authentication" onClick={closeAuth}>
+              <ArrowBack />
+            </IconButton>
+            <div className="auth-signup-content">
+              <Typography id="auth-dialog-title" component="h1" className="auth-title">
+                Register
+              </Typography>
+              <Typography className="auth-subtitle">Create your FarmBox account</Typography>
+
+              <ToggleButtonGroup
+                exclusive
+                size="small"
+                value={signupType}
+                onChange={handleSignupTypeChange}
+                className="auth-account-toggle"
+                aria-label="Account type"
+              >
+                <ToggleButton value={MemberType.USER}>Member</ToggleButton>
+                <ToggleButton value={MemberType.SHOP}>Store</ToggleButton>
+              </ToggleButtonGroup>
+
+              <Box
+                component="form"
+                className={`auth-form auth-signup-form ${
+                  signupType === MemberType.SHOP ? "auth-signup-store-mode" : "auth-signup-member-mode"
+                }`}
+                autoComplete="off"
+                onSubmit={handleSignupSubmit}
+              >
+                <TextField
+                  className="auth-input auth-signup-name"
+                  placeholder={signupType === MemberType.SHOP ? "Store name" : "Full name"}
+                  inputProps={{ "aria-label": signupType === MemberType.SHOP ? "Store name" : "Full name" }}
+                  autoComplete="off"
+                  value={signupName}
+                  onChange={(event) => setSignupName(event.target.value)}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <PersonOutline />
+                      </InputAdornment>
+                    ),
+                  }}
+                  fullWidth
+                  required
+                />
+                <TextField
+                  className="auth-input auth-signup-phone"
+                  placeholder="Phone number"
+                  inputProps={{ "aria-label": "Phone number" }}
+                  type="tel"
+                  autoComplete="off"
+                  value={signupPhone}
+                  onChange={(event) => setSignupPhone(event.target.value)}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <PhoneOutlined />
+                      </InputAdornment>
+                    ),
+                  }}
+                  fullWidth
+                  required
+                />
+                <TextField
+                  className="auth-input auth-signup-address"
+                  placeholder="Address"
+                  inputProps={{ "aria-label": "Address" }}
+                  autoComplete="off"
+                  value={signupAddress}
+                  onChange={(event) => setSignupAddress(event.target.value)}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <LocationOnOutlined />
+                      </InputAdornment>
+                    ),
+                  }}
+                  fullWidth
+                  required
+                />
+                {signupType === MemberType.SHOP && (
+                  <TextField
+                    className="auth-input auth-store-type auth-signup-store-type"
+                    select
+                    value={storeType}
+                    inputProps={{ "aria-label": "Store type" }}
+                    SelectProps={{
+                      displayEmpty: true,
+                      renderValue: (selected) =>
+                        typeof selected === "string" && selected
+                          ? storeTypeLabels[selected as StoreType] ?? selected
+                          : <span className="auth-select-placeholder">Select store type</span>,
+                    }}
+                    InputProps={{
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <StorefrontOutlined />
+                        </InputAdornment>
+                      ),
+                    }}
+                    onChange={(event) => setStoreType(event.target.value as StoreType)}
+                    fullWidth
+                    required
+                  >
+                    <MenuItem value="" disabled>
+                      Select store type
+                    </MenuItem>
+                    {Object.values(StoreType).map((type) => (
+                      <MenuItem key={type} value={type}>
+                        {storeTypeLabels[type]}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                )}
+                <TextField
+                  className="auth-input auth-signup-password"
+                  placeholder="Password"
+                  inputProps={{ "aria-label": "Password" }}
+                  type={showSignupPassword ? "text" : "password"}
+                  autoComplete="off"
+                  value={signupPassword}
+                  onChange={(event) => setSignupPassword(event.target.value)}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <LockOutlined />
+                      </InputAdornment>
+                    ),
+                    endAdornment: passwordAdornment(
+                      showSignupPassword,
+                      () => setShowSignupPassword((visible) => !visible),
+                      "password",
+                    ),
+                  }}
+                  fullWidth
+                  required
+                />
+                <TextField
+                  className="auth-input auth-signup-confirm"
+                  placeholder="Confirm password"
+                  inputProps={{ "aria-label": "Confirm password" }}
+                  type={showSignupPasswordConfirm ? "text" : "password"}
+                  autoComplete="off"
+                  value={signupPasswordConfirm}
+                  onChange={(event) => setSignupPasswordConfirm(event.target.value)}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <LockOutlined />
+                      </InputAdornment>
+                    ),
+                    endAdornment: passwordAdornment(
+                      showSignupPasswordConfirm,
+                      () => setShowSignupPasswordConfirm((visible) => !visible),
+                      "confirm password",
+                    ),
+                  }}
+                  fullWidth
+                  required
+                />
+                <Button
+                  className="auth-submit-button auth-signup-submit"
+                  variant="contained"
+                  type="submit"
+                  fullWidth
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? "Signing up..." : "Sign Up"}
+                </Button>
+              </Box>
+
+              <Typography className="auth-switch-prompt">
+                Already have an account?{" "}
+                <button type="button" onClick={handleLoginOpen}>
+                  Log in
+                </button>
+              </Typography>
+            </div>
+            </section>
+          )}
+        </Box>
+      </Fade>
+    </Modal>
   );
 }

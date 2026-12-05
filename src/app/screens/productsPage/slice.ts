@@ -1,29 +1,43 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { ProductsPageState } from "../../../lib/types/screen";
+import { Product } from "../../../lib/types/product";
 
 const initialState: ProductsPageState = {
-  restaurant: null,
   chosenProduct: null,
   products: [],
+  productsByQuery: {},
 };
 
 const productsPageSlice = createSlice({
   name: "productsPage",
   initialState,
   reducers: {
-    setRestaurant: (state, action) => {
-      state.restaurant = action.payload;
-    },
     setChosenProduct: (state, action) => {
       state.chosenProduct = action.payload;
     },
     setProducts: (state, action) => {
       state.products = action.payload;
     },
+    cacheProductsForQuery: (
+      state,
+      action: PayloadAction<{ key: string; products: Product[] }>,
+    ) => {
+      state.products = action.payload.products;
+      state.productsByQuery[action.payload.key] = action.payload.products;
+    },
+    clearProductsQueryCache: (state) => {
+      state.products = [];
+      state.productsByQuery = {};
+    },
   },
 });
 
-export const { setRestaurant, setChosenProduct, setProducts } =
+export const {
+  setChosenProduct,
+  setProducts,
+  cacheProductsForQuery,
+  clearProductsQueryCache,
+} =
   productsPageSlice.actions;
 
 const ProductsPageReducer = productsPageSlice.reducer;

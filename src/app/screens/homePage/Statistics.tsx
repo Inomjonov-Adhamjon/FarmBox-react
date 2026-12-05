@@ -1,38 +1,75 @@
-import React from "react"
-import { Box, Container, Stack } from "@mui/material";
-import Divider from "../../components/divider";
+import React, { useEffect, useState } from "react"
+import { Box, Container, Divider, Stack } from "@mui/material";
+import MemberService from "../../services/Member.Service";
 
 export default function Statistics() {
+    const [storeCount, setStoreCount] = useState<number | null>(null);
+    const [storeCountUnavailable, setStoreCountUnavailable] = useState(false);
+
+    useEffect(() => {
+        let isMounted = true;
+
+        new MemberService()
+            .getStores()
+            .then((stores) => {
+                if (isMounted) setStoreCount(stores.length);
+            })
+            .catch((error) => {
+                console.error("Could not load the store count:", error);
+                if (isMounted) setStoreCountUnavailable(true);
+            });
+
+        return () => {
+            isMounted = false;
+        };
+    }, []);
+
     return (
         <div className="static-frame">
             <Container>
-                <Stack className="info">
-                    <Stack className="static-box">
-                        <Box className="static-num">12</Box>
-                        <Box className="static-text">Restaurant</Box>
+                <Box className="stats-panel">
+                    <Stack className="info">
+                        <Stack className="static-box">
+                            <Box className="static-num">
+                                {storeCount !== null ? `${storeCount}+` : storeCountUnavailable ? "N/A" : "..."}
+                            </Box>
+                            <Box className="static-text">Partner Farms</Box>
+                        </Stack>
+
+                        <Divider
+                            orientation="vertical"
+                            flexItem
+                            sx={{ height: 64, borderColor: "rgba(56, 132, 59, 0.25)", borderRightWidth: 2 }}
+                        />
+
+                        <Stack className="static-box">
+                            <Box className="static-num">8+</Box>
+                            <Box className="static-text">Korean Regions</Box>
+                        </Stack>
+
+                        <Divider
+                            orientation="vertical"
+                            flexItem
+                            sx={{ height: 64, borderColor: "rgba(56, 132, 59, 0.25)", borderRightWidth: 2 }}
+                        />
+
+                        <Stack className="static-box">
+                            <Box className="static-num">50+</Box>
+                            <Box className="static-text">Fresh Products</Box>
+                        </Stack>
+
+                        <Divider
+                            orientation="vertical"
+                            flexItem
+                            sx={{ height: 64, borderColor: "rgba(56, 132, 59, 0.25)", borderRightWidth: 2 }}
+                        />
+
+                        <Stack className="static-box">
+                            <Box className="static-num">100%</Box>
+                            <Box className="static-text">Farm Sourced</Box>
+                        </Stack>
                     </Stack>
-
-                    <Divider height="64" width="2" bg="#E3C08D" />
-
-                    <Stack className="static-box">
-                        <Box className="static-num">5</Box>
-                        <Box className="static-text">Expirience</Box>
-                    </Stack>
-
-                    <Divider height="64" width="2" bg="#E3C08D" />
-
-                    <Stack className="static-box">
-                        <Box className="static-num">50+</Box>
-                        <Box className="static-text">Menu</Box>
-                    </Stack>
-
-                    <Divider height="64" width="2" bg="#E3C08D" />
-
-                    <Stack className="static-box">
-                        <Box className="static-num">200+</Box>
-                        <Box className="static-text">Clients</Box>
-                    </Stack>
-                </Stack>
+                </Box>
             </Container>
         </div>
     );

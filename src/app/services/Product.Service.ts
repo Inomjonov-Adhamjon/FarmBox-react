@@ -1,6 +1,6 @@
 import axios from "axios"
 import { serverApi } from "../../lib/config"
-import { Product, ProductInquiry } from "../../lib/types/product";
+import { CreateStoreProductInput, Product, ProductInquiry, UpdateStoreProductInput } from "../../lib/types/product";
 
 
 class ProductService {
@@ -15,8 +15,10 @@ class ProductService {
             let url =
                 `${this.path}/product/all?order=${input.order}&page=${input.page}&limit=${input.limit}`;
 
-            if (input.productCollection)
-                url += `&productCollection=${input.productCollection}`;
+            if (input.productType)
+                url += `&productType=${input.productType}`;
+            if (input.storeId)
+                url += `&storeId=${encodeURIComponent(input.storeId)}`;
             if (input.search)
                 url += `&search=${input.search}`;
 
@@ -30,6 +32,60 @@ class ProductService {
             throw err;
         }
     }
+
+    public async getStoreProducts(): Promise<Product[]> {
+        try {
+            const result = await axios.get(`${this.path}/storeProduct/all`, {
+                withCredentials: true,
+            });
+            return result.data;
+        } catch (err) {
+            console.log("error, getStoreProducts:", err);
+            throw err;
+        }
+    }
+
+    public async createStoreProduct(input: CreateStoreProductInput): Promise<Product> {
+        try {
+            const formData = new FormData();
+            formData.append("productType", input.productType);
+            formData.append("productName", input.productName);
+            formData.append("productPrice", String(input.productPrice));
+            formData.append("productLeftCount", String(input.productLeftCount));
+            formData.append("productUnit", input.productUnit);
+            formData.append("productStatus", input.productStatus);
+            if (input.productDesc) formData.append("productDesc", input.productDesc);
+            input.productImages.forEach((image) => formData.append("productImages", image));
+
+            const result = await axios.post<{ product: Product }>(
+                `${this.path}/storeProduct/create`,
+                formData,
+                {
+                    withCredentials: true,
+                    headers: { "Content-Type": "multipart/form-data" },
+                }
+            );
+            return result.data.product;
+        } catch (err) {
+            console.log("error, createStoreProduct:", err);
+            throw err;
+        }
+    }
+
+    public async updateStoreProduct(productId: string, input: UpdateStoreProductInput): Promise<Product> {
+        try {
+            const result = await axios.post<{ product: Product }>(
+                `${this.path}/storeProduct/update/${encodeURIComponent(productId)}`,
+                input,
+                { withCredentials: true }
+            );
+            return result.data.product;
+        } catch (err) {
+            console.log("error, updateStoreProduct:", err);
+            throw err;
+        }
+    }
+
 
     public async getProduct(productId: string): Promise<Product> {
         try {

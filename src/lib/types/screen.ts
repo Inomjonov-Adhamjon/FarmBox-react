@@ -1,6 +1,6 @@
 /** React App State **/
 
-import { Member } from "./member";
+import { Store } from "./member";
 import { Order } from "./order";
 import { Product } from "./product";
 
@@ -12,16 +12,16 @@ export interface AppRootState {
 
 /** HomePageState **/
 export interface HomePageState {
-    popularDishes: Product[];
-    newDishes: Product[];
-    topUsers: Member[];
+    popularProducts: Product[];
+    newProducts: Product[];
+    topStores: Store[];
 };
 
 /** Products Page **/
 export interface ProductsPageState {
-    restaurant: Member | null;
     chosenProduct: Product | null;
     products: Product[];
+    productsByQuery: Record<string, Product[]>;
 }
 
 /** Orders Page  **/

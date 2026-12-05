@@ -1,5 +1,6 @@
 import { Box } from "@mui/material";
 import CloudDownloadIcon from "@mui/icons-material/CloudDownload";
+import AccountCircleIcon from "@mui/icons-material/AccountCircle";
 import Button from "@mui/material/Button";
 import { useGlobals } from "../../hooks/useGlobals";
 import { useState } from "react";
@@ -11,12 +12,14 @@ import MemberService from "../../services/Member.Service";
 
 export function Settings() {
   const { authMember, setAuthMember } = useGlobals();
-  const [memberImage, setMemberImage] = useState<string>(authMember?.memberImage ? `${serverApi}/${authMember.memberImage}` : "/icons/default-user.svg")
+  const [memberImage, setMemberImage] = useState<string>(
+    authMember?.memberImage ? `${serverApi}/${authMember.memberImage}` : "",
+  );
   const [memberUpdateInput, setMemberUpdateInput] =
     useState<MemberUpdateInput>({
-      memberNick: authMember?.memberNick,
+      memberName: authMember?.memberName,
       memberPhone: authMember?.memberPhone,
-      memberPassword: authMember?.memberPassword,
+
       memberAddress: authMember?.memberAddress,
       memberDesc: authMember?.memberDesc,
       memberImage: authMember?.memberImage
@@ -24,8 +27,8 @@ export function Settings() {
 
 
   // Handlers 
-  const memberNickHandler = (e: T) => {
-    memberUpdateInput.memberNick = e.target.value;
+  const memberNameHandler = (e: T) => {
+    memberUpdateInput.memberName = e.target.value;
     setMemberUpdateInput({ ...memberUpdateInput })
   }
 
@@ -46,7 +49,7 @@ export function Settings() {
   const handleSubmitButton = async () => {
     try {
       if (!authMember) throw new Error(Messages.error2)
-      if (memberUpdateInput.memberNick === "" ||
+      if (memberUpdateInput.memberName === "" ||
         memberUpdateInput.memberPhone === "" ||
         memberUpdateInput.memberAddress === "" ||
         memberUpdateInput.memberDesc === ""
@@ -87,7 +90,11 @@ export function Settings() {
   return (
     <Box className={"settings"}>
       <Box className={"member-media-frame"}>
-        <img src={memberImage} className={"mb-image"} />
+        {memberImage ? (
+          <img src={memberImage} className="mb-image" alt="Profile" />
+        ) : (
+          <AccountCircleIcon className="mb-image mb-image-placeholder" aria-hidden="true" />
+        )}
         <div className={"media-change-box"}>
           <span>Upload image</span>
           <p>JPG, JPEG, PNG formats only!</p>
@@ -105,10 +112,10 @@ export function Settings() {
           <input
             className={"spec-input mb-nick"}
             type="text"
-            placeholder={authMember?.memberNick}
-            value={memberUpdateInput.memberNick}
-            name="memberNick"
-            onChange={memberNickHandler}
+            placeholder={authMember?.memberName}
+            value={memberUpdateInput.memberName}
+            name="memberName"
+            onChange={memberNameHandler}
           />
         </div>
       </Box>

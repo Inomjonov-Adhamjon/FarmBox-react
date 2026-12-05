@@ -3,19 +3,19 @@ import { AppRootState } from "../../../lib/types/screen";
 
 // Input Selector: homePage state'ini oladi
 const selectHomePage = (state: AppRootState) => state.homePage;
-export const retrievePopularDishes = createSelector(
+export const retrievePopularProducts = createSelector(
     selectHomePage,  // Input Selector
-    (HomePage) => HomePage.popularDishes // Result Function
+    (HomePage) => HomePage.popularProducts // Result Function
 );
 
 
-export const retrieveNewDishes = createSelector(
+export const retrieveNewProducts = createSelector(
     selectHomePage,
-    (HomePage) => HomePage.newDishes
+    (HomePage) => HomePage.newProducts
 );
 
 
-export const retrieveTopUsers = createSelector(
+export const retrieveTopStores = createSelector(
     selectHomePage,
-    (HomePage) => HomePage.topUsers
+    (HomePage) => HomePage.topStores
 );

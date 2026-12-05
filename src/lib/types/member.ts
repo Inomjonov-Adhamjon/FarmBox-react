@@ -1,23 +1,26 @@
-import { MemberStatus, MemberType } from "../enums/member.enum";
+import { MemberStatus, MemberType, StoreStatus, StoreType } from "../enums/member.enum";
 
-export interface Member {
+export interface AuthMember {
     _id: string;
     memberType: MemberType;
-    memberStatus: MemberStatus;
     memberName: string;
     memberPhone: string;
-    memberPassword?: string;
     memberAddress?: string;
     memberDesc?: string;
     memberImage?: string;
+    storeType?: StoreType;
+}
+
+export interface Member extends AuthMember {
+    memberStatus: MemberStatus;
+    memberPassword?: string;
     createdAt: Date;
     updatedAt: Date;
-
 }
 
 
 export interface MemberInput {
-    memberType?: MemberType;
+    memberType: MemberType.USER;
     memberStatus?: MemberStatus;
     memberName: string;
     memberPhone: string;
@@ -45,7 +48,7 @@ export interface Store {
 
 
 export interface StoreInput {
-    memberType: MemberType;
+    memberType: MemberType.SHOP;
     storeStatus?: StoreStatus;
     storeType: StoreType;
     storeName: string;
@@ -60,12 +63,19 @@ export interface StoreInput {
 }
 
 export interface LoginInput {
+    memberType: MemberType.USER;
     memberName: string;
     memberPassword: string;
 }
 
+export interface StoreLoginInput {
+    memberType: MemberType.SHOP;
+    storeName: string;
+    storePassword: string;
+}
+
 export interface MemberUpdateInput {
-    _id: string;
+    _id?: string;
     memberStatus?: MemberStatus;
     memberName?: string;
     memberPhone?: string;
@@ -74,4 +84,12 @@ export interface MemberUpdateInput {
     memberDesc?: string;
     memberImage?: string;
 
+}
+
+export interface StoreProfileUpdateInput {
+    storeName?: string;
+    storePhone?: string;
+    storeAddress?: string;
+    storeDesc?: string;
+    storeImage?: File;
 }

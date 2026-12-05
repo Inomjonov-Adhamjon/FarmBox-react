@@ -32,6 +32,17 @@ export interface Order {
     productData: Product[];
 }
 
+export interface StoreOrderCustomer {
+    memberName: string;
+    memberPhone: string;
+    memberAddress?: string;
+}
+
+export interface StoreOrder extends Omit<Order, "memberId"> {
+    storeOrderStatus: OrderStatus;
+    memberId: StoreOrderCustomer;
+}
+
 export interface OrderInquiry {
     page: number;
     limit: number;

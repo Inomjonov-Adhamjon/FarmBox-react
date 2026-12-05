@@ -3,6 +3,10 @@ import { Box, Stack } from "@mui/material";
 import Button from "@mui/material/Button";
 import TabPanel from "@mui/lab/TabPanel";
 import moment from "moment";
+import AddIcon from "@mui/icons-material/Add";
+import CloseIcon from "@mui/icons-material/Close";
+import PauseIcon from "@mui/icons-material/Pause";
+import ImageWithPlaceholder from "../../components/ImageWithPlaceholder";
 
 import { useSelector } from "react-redux";
 import { createSelector } from "reselect";
@@ -13,6 +17,11 @@ import { Order, OrderItem, OrderUpdateInput } from "../../../lib/types/order";
 import { useGlobals } from "../../hooks/useGlobals";
 import { T } from "../../../lib/types/common";
 import { OrderStatus } from "../../../lib/enums/order.enum";
+import {
+  formatProductQuantity,
+  getPricePerDisplayUnit,
+  getProductPriceUnitLabel,
+} from "../../../lib/enums/product.enum";
 import OrderService from "../../services/Order.service";
 import { sweetErrorHandling } from "../../../lib/sweetAlert";
 
@@ -68,19 +77,25 @@ export default function ProcessOrders(props: PausedOrdersProps) {
               <Box className={"order-box-scroll"}>
                 {order?.orderItems?.map((item: OrderItem) => {
                   const product: Product = order.productData.filter((ele: Product) => item.productId === ele._id)[0];
-                  const imagePath = `${serverApi}/${product.productImages[0]}`
+                  const imagePath = product.productImages[0]
+                    ? `${serverApi}/${product.productImages[0]}`
+                    : undefined;
                   return (
                     <Box key={item._id} className={"orders-name-price"}>
-                      <img
+                      <ImageWithPlaceholder
                         src={imagePath}
                         className={"order-dish-img"}
+                        alt={product.productName}
                       />
                       <p className={"title-dish"}>{product.productName}</p>
                       <Box className={"price-box"}>
-                        <p>${item.itemPrice}</p>
-                        <img src={"/icons/close.svg"} />
-                        <p>{item.itemQuantity}</p>
-                        <img src={"/icons/pause.svg"} />
+                        <p>
+                          ${getPricePerDisplayUnit(item.itemPrice, product.productUnit).toFixed(2)} /{" "}
+                          {getProductPriceUnitLabel(product.productUnit)}
+                        </p>
+                        <CloseIcon className="order-line-icon" aria-hidden="true" />
+                        <p>{formatProductQuantity(item.itemQuantity, product.productUnit)}</p>
+                        <PauseIcon className="order-line-icon" aria-hidden="true" />
                         <p style={{ marginLeft: "15px" }}>${item.itemQuantity * item.itemPrice}</p>
                       </Box>
                     </Box>
@@ -92,13 +107,10 @@ export default function ProcessOrders(props: PausedOrdersProps) {
                 <Box className={"box-total"}>
                   <p>Product price</p>
                   <p>${order.orderTotal - order.orderDelivery}</p>
-                  <img src={"/icons/plus.svg"} style={{ marginLeft: "20px" }} />
+                  <AddIcon className="order-summary-icon" sx={{ ml: "20px" }} aria-hidden="true" />
                   <p>delivery cost</p>
                   <p>${order.orderDelivery}</p>
-                  <img
-                    src={"/icons/pause.svg"}
-                    style={{ marginLeft: "20px" }}
-                  />
+                  <PauseIcon className="order-summary-icon" sx={{ ml: "20px" }} aria-hidden="true" />
                   <p>Total</p>
                   <p>${order.orderTotal}</p>
                 </Box>
@@ -115,10 +127,7 @@ export default function ProcessOrders(props: PausedOrdersProps) {
 
         {!processOrders || (processOrders.length === 0 && (
           <Box display={"flex"} flexDirection={"row"} justifyContent={"center"}>
-            <img
-              src={"/icons/noimage-list.svg"}
-              style={{ width: 300, height: 300 }}
-            />
+            <ImageWithPlaceholder alt="No orders" style={{ width: 300, height: 300 }} />
           </Box>
         ))}
       </Stack>

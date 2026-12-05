@@ -3,28 +3,28 @@ import { HomePageState } from "../../../lib/types/screen";
 
 
 const initialState: HomePageState = {
-    popularDishes: [],
-    newDishes: [],
-    topUsers: [],
+    popularProducts: [],
+    newProducts: [],
+    topStores: [],
 };
 
 const homePageSlice = createSlice({
     name: "homePage",
     initialState,
     reducers: {
-        setPopularDishes: (state, action) => {
-            state.popularDishes = action.payload
+        setPopularProducts: (state, action) => {
+            state.popularProducts = action.payload
         },
-        setNewDishes: (state, action) => {
-            state.newDishes = action.payload
+        setNewProducts: (state, action) => {
+            state.newProducts = action.payload
         },
-        setTopUsers: (state, action) => {
-            state.topUsers = action.payload
+        setTopStores: (state, action) => {
+            state.topStores = action.payload
         },
     },
 });
 
-export const { setPopularDishes, setNewDishes, setTopUsers } =
+export const { setPopularProducts, setNewProducts, setTopStores } =
     homePageSlice.actions;
 
 const HomePageReducer = homePageSlice.reducer;

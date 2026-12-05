@@ -1,10 +1,7 @@
 import axios from "axios"
 import { serverApi } from "../../lib/config"
-import { LoginInput, Member, MemberInput, MemberUpdateInput } from "../../lib/types/member";
-import { rmSync } from "fs";
+import { AuthMember, LoginInput, Member, MemberInput, MemberUpdateInput, Store, StoreInput, StoreLoginInput, StoreProfileUpdateInput } from "../../lib/types/member";
 import { MemberType } from "../../lib/enums/member.enum";
-
-
 
 class MemberService {
     private readonly path: string
@@ -13,48 +10,68 @@ class MemberService {
         this.path = serverApi;
     }
 
-    public async getTopUsers(): Promise<Member[]> {
+    public async getTopStores(): Promise<Store[]> {
         try {
-            const url = this.path + "/member/top-users";
+            const url = this.path + "/top-stores";
 
             const result = await axios.get(url);
-            console.log("getTopUsers", result);
+            console.log("getTopStores", result);
 
             return result.data;
 
         } catch (err) {
-            console.log("error, getTopUsers:", err)
+            console.log("error, getTopStores:", err)
             throw err;
         }
     }
 
-    public async getRestaurant(): Promise<Member> {
+    public async getStores(): Promise<Store[]> {
         try {
-            const url = this.path + "/member/restaurant";
-
+            const url = this.path + "/stores";
             const result = await axios.get(url);
-            console.log("getTopUsers", result);
-
-            const restaurant: Member = result.data
             return result.data;
-
         } catch (err) {
-            console.log("error, getTopUsers:", err)
+            console.log("error, getStores:", err);
+            throw err;
+        }
+    }
+
+    public async getCurrentStore(): Promise<Store> {
+        try {
+            const result = await axios.get<Store>(`${this.path}/detail`, {
+                withCredentials: true,
+            });
+            if (!result.data.storeType) {
+                throw new Error("The authenticated account is not a store.");
+            }
+            return result.data;
+        } catch (err) {
+            console.log("error, getCurrentStore:", err);
+            throw err;
+        }
+    }
+
+    public async getStoreById(storeId: string): Promise<Store> {
+        try {
+            const result = await axios.get<Store>(
+                `${this.path}/stores/${encodeURIComponent(storeId)}`
+            );
+            return result.data;
+        } catch (err) {
+            console.log("error, getStoreById:", err);
             throw err;
         }
     }
 
 
-    public async signup(input: MemberInput): Promise<Member> {
+    public async signup(input: MemberInput | StoreInput): Promise<AuthMember> {
         try {
-            const url = this.path + "/member/signup"
+            const url = this.path + "/signup"
             const result = await axios.post(url, input, { withCredentials: true })
-            console.log("signup", result)
-
-
-            const member: Member = result.data.member;
-            localStorage.setItem("memberData", JSON.stringify(member))
-            return member
+            const account: Member | Store = result.data.member ?? result.data;
+            const authMember = this.toAuthMember(account);
+            localStorage.setItem("memberData", JSON.stringify(authMember))
+            return authMember
         } catch (err) {
             console.log("signup error", err);
             throw err;
@@ -62,15 +79,14 @@ class MemberService {
     };
 
 
-    public async login(input: LoginInput): Promise<Member> {
+    public async login(input: LoginInput | StoreLoginInput): Promise<AuthMember> {
         try {
-            const url = this.path + "/member/login"
+            const url = this.path + "/login"
             const result = await axios.post(url, input, { withCredentials: true })
-            console.log("login", result)
-
-            const member: Member = result.data.member;
-            localStorage.setItem("memberData", JSON.stringify(member))
-            return member
+            const account: Member | Store = result.data.member ?? result.data;
+            const authMember = this.toAuthMember(account);
+            localStorage.setItem("memberData", JSON.stringify(authMember))
+            return authMember
         } catch (err) {
             console.log("login error", err);
             throw err;
@@ -80,7 +96,7 @@ class MemberService {
 
     public async logout(): Promise<void> {
         try {
-            const url = this.path + "/member/logout"
+            const url = this.path + "/logout"
             const result = await axios.post(url, {}, { withCredentials: true })
             console.log("logout", result)
 
@@ -95,13 +111,13 @@ class MemberService {
     public async updateMember(input: MemberUpdateInput): Promise<Member> {
         try {
             const formData = new FormData();
-            formData.append("memberNick", input.memberNick || "")
+            formData.append("memberName", input.memberName || "")
             formData.append("memberPhone", input.memberPhone || "")
             formData.append("memberAddress", input.memberAddress || "")
             formData.append("memberDesc", input.memberDesc || "")
             formData.append("memberImage", input.memberImage || "");
 
-            const result = await axios(`${serverApi}/member/update`, {
+            const result = await axios(`${serverApi}/update`, {
                 method: "POST",
                 data: formData,
                 withCredentials: true,
@@ -120,6 +136,45 @@ class MemberService {
             throw err;
         }
     };
+
+    public async updateStoreProfile(input: StoreProfileUpdateInput): Promise<AuthMember> {
+        try {
+            const formData = new FormData();
+            formData.append("storeName", input.storeName || "");
+            formData.append("storePhone", input.storePhone || "");
+            formData.append("storeAddress", input.storeAddress || "");
+            formData.append("storeDesc", input.storeDesc || "");
+            if (input.storeImage) formData.append("storeImage", input.storeImage);
+
+            const result = await axios.post(`${this.path}/update`, formData, {
+                withCredentials: true,
+                headers: { "Content-Type": "multipart/form-data" },
+            });
+            const authMember = this.toAuthMember(result.data);
+            localStorage.setItem("memberData", JSON.stringify(authMember));
+            return authMember;
+        } catch (err) {
+            console.log("updateStoreProfile error", err);
+            throw err;
+        }
+    }
+
+    private toAuthMember(account: Member | Store): AuthMember {
+        if ("storeName" in account) {
+            return {
+                _id: account._id,
+                memberType: MemberType.SHOP,
+                memberName: account.storeName,
+                memberPhone: account.storePhone,
+                memberAddress: account.storeAddress,
+                memberDesc: account.storeDesc,
+                memberImage: account.storeImage,
+                storeType: account.storeType,
+            };
+        }
+
+        return account;
+    }
 
 }
 

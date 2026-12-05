@@ -1,34 +1,51 @@
-import { createTheme } from '@mui/material/styles';
-import { common } from '@mui/material/colors';
+import { createTheme, ThemeOptions } from '@mui/material/styles';
 import shadow from './shadow';
 import typography from './typography';
-import { maxWidth } from '@mui/system';
+
+const colors = {
+	primary: '#38843B',
+	primaryDark: '#277D32',
+	text: '#171717',
+	textSecondary: '#747B80',
+	white: '#FFFFFF',
+	accent: '#F28C38',
+};
 
 /**
  * LIGHT THEME (DEFAULT)
  */
-const light = {
+const light: ThemeOptions = {
 	palette: {
-		type: 'light',
+		mode: 'light',
 		background: {
-			default: '#f8f8ff',
-			paper: common.white,
+			default: colors.white,
+			paper: colors.white,
 		},
 		primary: {
-			contrastText: '#d7b586',
-			main: '#343434',
+			contrastText: colors.white,
+			dark: colors.primaryDark,
+			main: colors.primary,
 		},
 		secondary: {
-			contrastText: '#343434',
-			main: '#d7b586',
+			contrastText: colors.text,
+			main: colors.accent,
 		},
 		text: {
-			primary: '#343434',
-			secondary: '#d7b586',
-			dark: common.black,
+			primary: colors.text,
+			secondary: colors.textSecondary,
 		},
 	},
 	components: {
+		MuiButton: {
+			styleOverrides: {
+				root: {
+					fontFamily: 'inherit',
+					fontSize: '15px',
+					fontWeight: 600,
+					textTransform: 'none',
+				},
+			},
+		},
 		MuiContainer: {
 			styleOverrides: {
 				root: {
@@ -39,11 +56,11 @@ const light = {
 		MuiCssBaseline: {
 			styleOverrides: {
 				html: { height: '100%' },
-				body: { background: '#f4f6f8', height: '100%', minHeight: '100%' },
+				body: { background: colors.white, height: '100%', minHeight: '100%' },
 			},
 		},
 	},
-	shadow,
+	shadows: shadow,
 	typography,
 };
 
