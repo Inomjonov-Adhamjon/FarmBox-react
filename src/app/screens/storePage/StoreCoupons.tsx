@@ -35,6 +35,7 @@ import {
     setStoreCoupons,
     updateStoreCoupon,
 } from "./slice";
+import { upsertPublicCoupon } from "../couponPage/slice";
 import { selectStoreCoupons, selectStoreCouponsLoaded } from "./selector";
 
 interface CouponFormState {
@@ -305,6 +306,7 @@ export default function StoreCoupons() {
         try {
             const coupon = await new CouponService().createStoreCoupon(input);
             if (storeId) dispatch(addStoreCoupon({ storeId, coupon }));
+            dispatch(upsertPublicCoupon(coupon));
             setLoadError(false);
             setCreateDialogOpen(false);
             resetImages();
@@ -369,6 +371,7 @@ export default function StoreCoupons() {
         try {
             const coupon = await new CouponService().updateStoreCoupon(editingCoupon._id, updateInput);
             if (storeId) dispatch(updateStoreCoupon({ storeId, coupon }));
+            dispatch(upsertPublicCoupon(coupon));
             setEditDialogOpen(false);
             setEditingCoupon(null);
             resetImages();

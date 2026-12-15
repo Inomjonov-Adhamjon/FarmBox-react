@@ -19,8 +19,12 @@ const storesPageSlice = createSlice({
             state.stores = action.payload;
             state.loaded = true;
         },
+        invalidateStoresCache: (state) => {
+            state.stores = [];
+            state.loaded = false;
+        },
     },
 });
 
-export const { setStores } = storesPageSlice.actions;
+export const { setStores, invalidateStoresCache } = storesPageSlice.actions;
 export default storesPageSlice.reducer;

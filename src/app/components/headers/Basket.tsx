@@ -98,7 +98,14 @@ export default function Basket(props: BasketProps) {
     );
     const minimumShortfall = Math.max(0, (coupon.minimumOrderAmount ?? 0) - eligibleSubtotal);
 
-    if (coupon.discountType === CouponDiscountType.PERCENTAGE) {
+    if (minimumShortfall > 0) {
+      adjustments[storeId] = {
+        discountAmount: 0,
+        priceFactor: 1,
+        freeShipping: false,
+        minimumShortfall,
+      };
+    } else if (coupon.discountType === CouponDiscountType.PERCENTAGE) {
       const priceFactor = Math.max(0, 1 - coupon.discountValue / 100);
       adjustments[storeId] = {
         discountAmount: eligibleSubtotal * (1 - priceFactor),
@@ -134,6 +141,8 @@ export default function Basket(props: BasketProps) {
   const shippingCost: number = itemsPrice < 100 ? 5 : 0;
   const displayedShippingCost = hasFreeShippingCoupon ? 0 : shippingCost;
   const totalPrice = discountedSubtotal + displayedShippingCost;
+  const hasCouponBelowMinimum = Object.values(couponAdjustmentsByStore)
+    .some((adjustment) => adjustment.minimumShortfall > 0);
 
   const getItemPriceFactor = (item: CartItem): number => {
     if (!item.storeId) return 1;
@@ -157,6 +166,9 @@ export default function Basket(props: BasketProps) {
 
   const proceedOrderHandler = async () => {
     try {
+      if (hasCouponBelowMinimum) {
+        throw new Error("Meet each coupon's minimum order amount before placing your order.");
+      }
       handleClose();
       if (!authMember) throw new Error(Messages.error2);
 
@@ -394,6 +406,7 @@ export default function Basket(props: BasketProps) {
                 <Button
                   className="basket-order-button"
                   onClick={proceedOrderHandler}
+                  disabled={hasCouponBelowMinimum}
                   startIcon={<ShoppingCartIcon />}
                   variant="contained"
                   fullWidth

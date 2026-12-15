@@ -21,10 +21,23 @@ const homePageSlice = createSlice({
         setTopStores: (state, action) => {
             state.topStores = action.payload
         },
+        invalidateHomePageProductCaches: (state) => {
+            state.popularProducts = [];
+            state.newProducts = [];
+        },
+        invalidateHomePageStoreCache: (state) => {
+            state.topStores = [];
+        },
     },
 });
 
-export const { setPopularProducts, setNewProducts, setTopStores } =
+export const {
+    setPopularProducts,
+    setNewProducts,
+    setTopStores,
+    invalidateHomePageProductCaches,
+    invalidateHomePageStoreCache,
+} =
     homePageSlice.actions;
 
 const HomePageReducer = homePageSlice.reducer;

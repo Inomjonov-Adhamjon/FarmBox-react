@@ -1,7 +1,7 @@
 import { createSelector } from "reselect";
-import { AppRootState } from "../../../lib/types/screen";
+import { RootState } from "../../store";
 
-const selectProductsPage = (state: AppRootState) => state.productsPage;
+const selectProductsPage = (state: RootState) => state.productsPage;
 
 export const retrieveChosenProduct = createSelector(
   selectProductsPage,

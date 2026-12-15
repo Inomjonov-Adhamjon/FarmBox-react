@@ -7,9 +7,14 @@ import { StoreProfileUpdateInput } from "../../../lib/types/member";
 import MemberService from "../../services/Member.Service";
 import { sweetErrorHandling, sweetTopSmallSuccessAlert } from "../../../lib/sweetAlert";
 import { Messages, profileImageUrl } from "../../../lib/config";
+import { useDispatch } from "react-redux";
+import { AppDispatch } from "../../store";
+import { invalidateHomePageStoreCache } from "../homePage/slice";
+import { invalidateStoresCache } from "../storesPage/slice";
 
 export default function StoreSettings() {
     const { authMember, setAuthMember } = useGlobals();
+    const dispatch = useDispatch<AppDispatch>();
     const [profile, setProfile] = useState<StoreProfileUpdateInput>({
         storeName: authMember?.memberName ?? "",
         storePhone: authMember?.memberPhone ?? "",
@@ -34,6 +39,8 @@ export default function StoreSettings() {
         try {
             const updatedStore = await new MemberService().updateStoreProfile(profile);
             setAuthMember(updatedStore);
+            dispatch(invalidateHomePageStoreCache());
+            dispatch(invalidateStoresCache());
             setProfile({
                 storeName: updatedStore.memberName ?? "",
                 storePhone: updatedStore.memberPhone ?? "",

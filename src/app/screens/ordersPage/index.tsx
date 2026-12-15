@@ -17,14 +17,12 @@ import { OrderStatus } from "../../../lib/enums/order.enum";
 import OrderService from "../../services/Order.service";
 import { useGlobals } from "../../hooks/useGlobals";
 import "../../../css/order.css";
-import { useHistory } from "react-router-dom";
 import { profileImageUrl } from "../../../lib/config";
 import { MemberType } from "../../../lib/enums/member.enum";
 
 export default function OrdersPage() {
   const dispatch = useDispatch();
   const { orderBuilder, authMember } = useGlobals();
-  const history = useHistory();
   const [value, setValue] = useState("1");
 
   useEffect(() => {
@@ -52,7 +50,7 @@ export default function OrdersPage() {
   const handleChange = (e: SyntheticEvent, newValue: string) => {
     setValue(newValue);
   };
-  if (!authMember) history.push("/");
+  if (!authMember) return null;
   return (
     <div className={"order-page"}>
       <Container className="order-container">

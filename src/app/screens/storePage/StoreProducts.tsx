@@ -53,6 +53,7 @@ import { clearProductsQueryCache } from "../productsPage/slice";
 import ImageWithPlaceholder from "../../components/ImageWithPlaceholder";
 import CouponService from "../../services/Coupon.Service";
 import { CouponStatus } from "../../../lib/enums/coupon.enum";
+import { invalidateHomePageProductCaches } from "../homePage/slice";
 
 const storeProductTypes: Record<StoreType, ProductType> = {
     [StoreType.FRUIT_STORE]: ProductType.FRUIT,
@@ -297,6 +298,7 @@ export default function StoreProducts() {
             const updatedProduct = await new ProductService().updateStoreProduct(editingProduct._id, input);
             if (storeId) dispatch(updateStoreProduct({ storeId, product: updatedProduct }));
             dispatch(clearProductsQueryCache());
+            dispatch(invalidateHomePageProductCaches());
             setEditingProduct(null);
             setEditForm(null);
         } catch (error) {
@@ -387,6 +389,7 @@ export default function StoreProducts() {
             const createdProduct = await new ProductService().createStoreProduct(input);
             if (storeId) dispatch(addStoreProduct({ storeId, product: createdProduct }));
             dispatch(clearProductsQueryCache());
+            dispatch(invalidateHomePageProductCaches());
             setLoadError(false);
             setCreateDialogOpen(false);
             setProductForm(createInitialProductForm(storeType ? storeProductTypes[storeType] : ""));

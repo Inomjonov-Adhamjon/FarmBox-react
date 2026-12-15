@@ -28,6 +28,7 @@ const productsPageSlice = createSlice({
     clearProductsQueryCache: (state) => {
       state.products = [];
       state.productsByQuery = {};
+      state.chosenProduct = null;
     },
   },
 });

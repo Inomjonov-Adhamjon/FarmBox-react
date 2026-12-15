@@ -114,7 +114,9 @@ function App() {
           <StoresPage />
         </Route>
         <Route path="/orders">
-          {authMember?.memberType === MemberType.SHOP ? <Redirect to="/" /> : <OrdersPage />}
+          {!authMember || authMember.memberType === MemberType.SHOP
+            ? <Redirect to="/" />
+            : <OrdersPage />}
         </Route>
         <Route path="/member-page">
           <UserPage />

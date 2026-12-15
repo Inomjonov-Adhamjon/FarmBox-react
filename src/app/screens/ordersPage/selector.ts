@@ -1,8 +1,8 @@
 import { createSelector } from "reselect";
-import { AppRootState } from "../../../lib/types/screen";
+import { RootState } from "../../store";
 
 // Input Selector: homePage state'ini oladi
-const selectOrdersPage = (state: AppRootState) => state.ordersPage;
+const selectOrdersPage = (state: RootState) => state.ordersPage;
 export const retrievePausedOrders = createSelector(
     selectOrdersPage,  // Input Selector
     (OrdersPage) => OrdersPage.pausedOrders // Result Function

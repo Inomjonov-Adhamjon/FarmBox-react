@@ -8,27 +8,18 @@ import Events from "./Events";
 import "../../../css/home.css"
 
 import { useDispatch } from "react-redux";
-import { Dispatch } from "@reduxjs/toolkit"
+import { AppDispatch } from "../../store";
 import { setNewProducts, setPopularProducts, setTopStores } from "./slice";
-import { Product } from "../../../lib/types/product";
 import { CartItem } from "../../../lib/types/search";
 import ProductService from "../../services/Product.Service";
 import MemberService from "../../services/Member.Service";
-import { Store } from "../../../lib/types/member";
-
-/**  Redux Slice and Selector**/
-const actionDispatch = (dispatch: Dispatch) => ({
-    setPopularProducts: (data: Product[]) => dispatch(setPopularProducts(data)),
-    setNewProducts: (data: Product[]) => dispatch(setNewProducts(data)),
-    setTopStores: (data: Store[]) => dispatch(setTopStores(data)),
-});
 
 interface HomePageProps {
     onAdd: (item: CartItem) => void;
 }
 
 export default function HomePage({ onAdd }: HomePageProps) {
-    const { setPopularProducts, setNewProducts, setTopStores } = actionDispatch(useDispatch());
+    const dispatch = useDispatch<AppDispatch>();
 
     useEffect(() => {
         // Backend server data fetch => Data
@@ -39,7 +30,7 @@ export default function HomePage({ onAdd }: HomePageProps) {
             limit: 4,
             order: "productViews"
         })
-            .then(data => setPopularProducts(data))
+            .then(data => dispatch(setPopularProducts(data)))
             .catch(err => console.log(err));
 
         product.getProducts({
@@ -47,15 +38,15 @@ export default function HomePage({ onAdd }: HomePageProps) {
             limit: 4,
             order: "createdAt"
         })
-            .then(data => setNewProducts(data))
+            .then(data => dispatch(setNewProducts(data)))
             .catch(err => console.log(err));
 
         const member = new MemberService();
 
         member.getTopStores()
-            .then(data => setTopStores(data))
+            .then(data => dispatch(setTopStores(data)))
             .catch(err => console.log(err))
-    }, [])
+    }, [dispatch])
 
 
     return (<div className="homepage">
