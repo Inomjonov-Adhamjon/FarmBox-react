@@ -23,7 +23,7 @@
 }
 
 .App-link {
-  color: rgb(112, 76, 182);
+  color: rgba(var(--color-primary-rgb), 1);
 }
 
 .swal2-container {

@@ -4,7 +4,6 @@ import Button from "@mui/joy/Button";
 import Card from "@mui/joy/Card";
 import CardContent from "@mui/joy/CardContent";
 import CardOverflow from "@mui/joy/CardOverflow";
-import Chip from "@mui/joy/Chip";
 import Link from "@mui/joy/Link";
 import Typography from "@mui/joy/Typography";
 import { Box } from "@mui/material";
@@ -21,6 +20,8 @@ import { serverApi } from "../../../lib/config";
 import { CartItem } from "../../../lib/types/search";
 import { Product } from "../../../lib/types/product";
 import { useGlobals } from "../../hooks/useGlobals";
+import { getProductCoupon } from "../../../lib/utils/productCoupon";
+import { ProductCouponBadge, ProductCouponPricing } from "../../components/ProductCouponDisplay";
 
 interface HomeProductCardProps {
     product: Product;
@@ -40,11 +41,12 @@ export default function HomeProductCard({ product, onAdd, badge }: HomeProductCa
         product.productLeftCount >= quantityStep &&
         product.productStatus !== ProductStatus.SOLD_OUT;
     const category = product.productType.toLowerCase();
+    const coupon = getProductCoupon(product.couponId);
     const addToCartLabel = product.productUnit === ProductUnit.GRAM ? "Add 100 g to cart" : "Add to cart";
 
     return (
         <Card
-            className="home-product-card"
+            className={`home-product-card${coupon ? " home-product-card-has-coupon" : ""}`}
             variant="outlined"
             onClick={() => history.push(`/products/${product._id}`)}
         >
@@ -66,6 +68,7 @@ export default function HomeProductCard({ product, onAdd, badge }: HomeProductCa
                 <Box className={`home-product-badge home-product-badge-${badge}`}>
                     {badge === "new" ? "New" : "Bestseller"}
                 </Box>
+                {coupon && <ProductCouponBadge coupon={coupon} />}
             </CardOverflow>
             <CardContent className="home-product-content">
                 <Typography level="body-xs" textColor="neutral.500">
@@ -82,18 +85,12 @@ export default function HomeProductCard({ product, onAdd, badge }: HomeProductCa
                 >
                     {product.productName}
                 </Link>
-                <Typography
-                    level="title-lg"
-                    className="home-product-price"
-                    endDecorator={
-                        <Chip component="span" size="sm" variant="soft" color="success">
-                            per {getProductPriceUnitLabel(product.productUnit)}
-                        </Chip>
-                    }
-                    sx={{ mt: 1, fontWeight: 700, fontSize: "20px" }}
-                >
-                    ${product.productPrice}
-                </Typography>
+                <ProductCouponPricing
+                    price={product.productPrice}
+                    coupon={coupon}
+                    unitLabel={`per ${getProductPriceUnitLabel(product.productUnit)}`}
+                    className="home-product-coupon-pricing"
+                />
                 <Typography level="body-sm">
                     {isAvailable ? (
                         <>Only <b>{product.productLeftCount}</b> left in stock!</>
@@ -119,6 +116,9 @@ export default function HomeProductCard({ product, onAdd, badge }: HomeProductCa
                                 price: product.productPrice,
                                 image: imageName || "",
                                 productUnit: product.productUnit,
+                                storeId: product.storeId,
+                                couponCode: coupon?.couponCode,
+                                couponDetails: coupon ?? undefined,
                             });
                         }}
                     >

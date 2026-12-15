@@ -11,7 +11,7 @@ import { useSelector } from "react-redux";
 import { createSelector } from "reselect";
 import { Link as RouterLink, useHistory } from "react-router-dom";
 import { retrieveTopStores } from "./selector";
-import { serverApi } from "../../../lib/config";
+import { profileImageUrl } from "../../../lib/config";
 
 /**  Redux Slice and Selector**/
 const topStoresRetriever = createSelector(
@@ -36,7 +36,7 @@ export default function TopStores() {
                             {topStores.length !== 0 ? (
                                 topStores.map((store, index) => {
                                     const imagePath = store.storeImage
-                                        ? `${serverApi}/${store.storeImage}`
+                                        ? profileImageUrl(store.storeImage)
                                         : "/images/store-default.jpg";
                                     return (
                                         <Card

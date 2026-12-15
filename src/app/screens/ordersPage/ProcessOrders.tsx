@@ -3,7 +3,6 @@ import { Box, Stack } from "@mui/material";
 import Button from "@mui/material/Button";
 import TabPanel from "@mui/lab/TabPanel";
 import moment from "moment";
-import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
 import PauseIcon from "@mui/icons-material/Pause";
 import ImageWithPlaceholder from "../../components/ImageWithPlaceholder";
@@ -24,6 +23,7 @@ import {
 } from "../../../lib/enums/product.enum";
 import OrderService from "../../services/Order.service";
 import { sweetErrorHandling } from "../../../lib/sweetAlert";
+import OrderSummary from "./OrderSummary";
 
 /**  Redux Slice and Selector**/
 const processOrdersDishesRetriever = createSelector(
@@ -104,16 +104,7 @@ export default function ProcessOrders(props: PausedOrdersProps) {
               </Box>
 
               <Box className={"total-price-box"}>
-                <Box className={"box-total"}>
-                  <p>Product price</p>
-                  <p>${order.orderTotal - order.orderDelivery}</p>
-                  <AddIcon className="order-summary-icon" sx={{ ml: "20px" }} aria-hidden="true" />
-                  <p>delivery cost</p>
-                  <p>${order.orderDelivery}</p>
-                  <PauseIcon className="order-summary-icon" sx={{ ml: "20px" }} aria-hidden="true" />
-                  <p>Total</p>
-                  <p>${order.orderTotal}</p>
-                </Box>
+                <OrderSummary order={order} />
                 <p className={"data-compl"}>
                   {moment().format("YY-MM-DD HH:mm")}
                 </p>
@@ -126,8 +117,9 @@ export default function ProcessOrders(props: PausedOrdersProps) {
         })}
 
         {!processOrders || (processOrders.length === 0 && (
-          <Box display={"flex"} flexDirection={"row"} justifyContent={"center"}>
-            <ImageWithPlaceholder alt="No orders" style={{ width: 300, height: 300 }} />
+          <Box className="order-empty-state">
+            <img src="/images/empty-orders.svg" alt="" />
+            <p>No orders yet</p>
           </Box>
         ))}
       </Stack>

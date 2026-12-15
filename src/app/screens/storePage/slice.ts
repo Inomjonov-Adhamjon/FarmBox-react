@@ -1,12 +1,15 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { StoreOrder } from "../../../lib/types/order";
 import { Product } from "../../../lib/types/product";
+import { Coupon } from "../../../lib/types/coupon";
 
 interface StoreDashboardState {
     productsByStoreId: Record<string, Product[]>;
     productsLoadedByStoreId: Record<string, boolean>;
     ordersByStoreId: Record<string, StoreOrder[]>;
     ordersLoadedByStoreId: Record<string, boolean>;
+    couponsByStoreId: Record<string, Coupon[]>;
+    couponsLoadedByStoreId: Record<string, boolean>;
 }
 
 const initialState: StoreDashboardState = {
@@ -14,6 +17,8 @@ const initialState: StoreDashboardState = {
     productsLoadedByStoreId: {},
     ordersByStoreId: {},
     ordersLoadedByStoreId: {},
+    couponsByStoreId: {},
+    couponsLoadedByStoreId: {},
 };
 
 const storeDashboardSlice = createSlice({
@@ -70,15 +75,46 @@ const storeDashboardSlice = createSlice({
             );
             if (order) order.storeOrderStatus = storeOrderStatus;
         },
+        setStoreCoupons: (
+            state,
+            action: PayloadAction<{ storeId: string; coupons: Coupon[] }>
+        ) => {
+            const { storeId, coupons } = action.payload;
+            state.couponsByStoreId[storeId] = coupons;
+            state.couponsLoadedByStoreId[storeId] = true;
+        },
+        addStoreCoupon: (
+            state,
+            action: PayloadAction<{ storeId: string; coupon: Coupon }>
+        ) => {
+            const { storeId, coupon } = action.payload;
+            state.couponsByStoreId[storeId] = [
+                coupon,
+                ...(state.couponsByStoreId[storeId] ?? []),
+            ];
+            state.couponsLoadedByStoreId[storeId] = true;
+        },
+        updateStoreCoupon: (
+            state,
+            action: PayloadAction<{ storeId: string; coupon: Coupon }>
+        ) => {
+            const { storeId, coupon } = action.payload;
+            state.couponsByStoreId[storeId] = (
+                state.couponsByStoreId[storeId] ?? []
+            ).map((current) => current._id === coupon._id ? coupon : current);
+        },
     },
 });
 
 export const {
     addStoreProduct,
+    addStoreCoupon,
     setStoreOrders,
+    setStoreCoupons,
     setStoreProducts,
     updateStoreOrderStatus,
     updateStoreProduct,
+    updateStoreCoupon,
 } = storeDashboardSlice.actions;
 
 export default storeDashboardSlice.reducer;

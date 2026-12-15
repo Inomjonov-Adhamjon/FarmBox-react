@@ -2,9 +2,9 @@
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 86% 0%, rgba(86, 128, 72, 0.18), transparent 34%),
-    #102a1d;
-  color: #f7f8f2;
+    radial-gradient(ellipse at 86% 0%, rgba(var(--color-primary-rgb), 0.18), transparent 34%),
+    var(--color-primary-green);
+  color: var(--color-white);
 }
 
 .farmbox-footer .farmbox-footer-container {
@@ -27,7 +27,7 @@
   padding: 4px 8px;
   display: inline-flex;
   border-radius: 6px;
-  background: #FFFFFF;
+  background: var(--color-white);
   text-decoration: none;
 }
 
@@ -40,7 +40,7 @@
 .farmbox-footer-brand p,
 .farmbox-footer-help p {
   margin: 20px 0 0;
-  color: #c3d0c3;
+  color: var(--color-accent-soft);
   font-size: 15px;
   line-height: 1.8;
 }
@@ -50,7 +50,7 @@
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  color: #c5d991;
+  color: var(--color-accent);
   font-size: 14px;
   font-weight: 700;
   text-decoration: none;
@@ -66,7 +66,9 @@
 .farmbox-footer-links h2,
 .farmbox-footer-help h2 {
   margin: 4px 0 20px;
-  color: #f7f8f2;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--color-accent);
+  color: var(--color-white);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 1.5px;
@@ -76,7 +78,7 @@
 
 .farmbox-footer-links a,
 .farmbox-footer-help a {
-  color: #c3d0c3;
+  color: var(--color-white);
   font-size: 14px;
   line-height: 1.5;
   text-decoration: none;
@@ -90,7 +92,7 @@
 .farmbox-footer-links a:hover,
 .farmbox-footer-help a:hover,
 .farmbox-footer-cta:hover {
-  color: #ffffff;
+  color: var(--color-accent);
 }
 
 .farmbox-footer-help p {
@@ -100,7 +102,7 @@
 }
 
 .farmbox-footer-help a {
-  color: #c5d991;
+  color: var(--color-accent);
   font-weight: 700;
 }
 
@@ -111,14 +113,14 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  border-top: 1px solid rgba(231, 239, 225, 0.18);
-  color: #aebdae;
+  border-top: 1px solid rgba(var(--color-secondary-rgb), 0.18);
+  color: var(--color-secondary-text);
   font-size: 12px;
   line-height: 1.6;
 }
 
 .farmbox-footer a:focus-visible {
-  outline: 2px solid #c5d991;
+  outline: 2px solid var(--color-accent);
   outline-offset: 4px;
   border-radius: 2px;
 }

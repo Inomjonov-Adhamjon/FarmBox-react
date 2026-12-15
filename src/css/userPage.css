@@ -2,7 +2,7 @@
 	width: 100%;
 	height: auto;
 	display: flex;
-	background: #f8f8ff;
+	background: var(--color-page-background);
 }
 
 .user-page .css-heg063-MuiTabs-flexContainer {
@@ -38,12 +38,12 @@
 	height: 70px;
 	display: flex;
 	justify-content: center;
-	border-bottom: 1px solid #f8f8ff;
+	border-bottom: 1px solid var(--color-border);
 	font-family: var(--font-family-base);
 	font-style: normal;
 	font-weight: 600;
 	font-size: 45px;
-	color: #f8f8ff;
+	color: var(--color-white);
 }
 
 .my-page-left .menu-content {
@@ -86,8 +86,8 @@
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	background: #f6f2ff;
-	box-shadow: 15px 14px 4px rgba(0, 0, 0, 0.25), inset -1px 0px 16px 13px rgb(24 23 112 / 20%);
+	background: var(--color-page-background);
+	box-shadow: 15px 14px 4px rgba(var(--color-black-rgb), 0.25), inset -1px 0px 16px 13px rgba(var(--color-secondary-rgb), 0.2);
 	border-radius: 16px;
 }
 
@@ -108,7 +108,7 @@
 .user-page .order-info-box .order-user-img .order-user-avatar {
 	width: 150px;
 	height: 150px;
-	filter: drop-shadow(0px 4px 4px rgba(0, 0, 0, 0.25));
+	filter: drop-shadow(0px 4px 4px rgba(var(--color-black-rgb), 0.25));
 	border-radius: 37px;
 }
 
@@ -120,7 +120,7 @@
 	top: 81%;
 	right: 0;
 	display: flex;
-	background: rgb(209 209 209 / 33%);
+	background: rgba(var(--color-secondary-rgb), 0.33);
 	border-radius: 37px;
 }
 
@@ -131,7 +131,7 @@
 	font-weight: 500;
 	font-size: 28px;
 	line-height: 36px;
-	color: #08090d;
+	color: var(--color-main-text);
 }
 
 .user-page .order-info-box .order-user-prof {
@@ -140,7 +140,7 @@
 	font-weight: 500;
 	font-size: 20px;
 	line-height: 36px;
-	color: #a1a1a1;
+	color: var(--color-secondary-text);
 }
 
 .user-page .order-info-box .user-media-box {
@@ -161,7 +161,7 @@
 	font-weight: 400;
 	font-size: 16px;
 	line-height: 24px;
-	color: #616164;
+	color: var(--color-secondary-text);
 }
 
 .user-page .order-info-box .css-1e3kzd4-MuiButtonBase-root-MuiButton-root {
@@ -173,7 +173,7 @@
 	font-weight: 600;
 	font-size: 25px;
 	line-height: 38px;
-	color: #f8f8ff;
+	color: var(--color-white);
 }
 
 .user-page .menu-box img {
@@ -187,7 +187,7 @@
 	font-weight: 600;
 	font-size: 25px;
 	line-height: 38px;
-	color: #000000;
+	color: var(--color-main-text);
 }
 
 .user-page .settings {
@@ -225,7 +225,7 @@
 	font-weight: 400;
 	font-size: 16px;
 	line-height: 25px;
-	color: #f8f8ff;
+	color: var(--color-white);
 }
 
 .user-page .settings .spec-input {
@@ -235,15 +235,15 @@
 	width: 100%;
 	height: 54px;
 	border: none;
-	background: #f7f7f7;
-	box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+	background: var(--color-page-background);
+	box-shadow: 0px 4px 4px rgba(var(--color-black-rgb), 0.25);
 	border-radius: 5px;
 	font-family: var(--font-family-base);
 	font-style: normal;
 	font-weight: 400;
 	font-size: 15px;
 	line-height: 26px;
-	color: #4f547b;
+	color: var(--color-secondary-text);
 }
 
 .user-page .settings .spec-textarea {
@@ -253,15 +253,15 @@
 	width: 100%;
 	height: 200px;
 	border: none;
-	background: #f7f7f7;
-	box-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+	background: var(--color-page-background);
+	box-shadow: 0px 4px 4px rgba(var(--color-black-rgb), 0.25);
 	border-radius: 5px;
 	font-family: var(--font-family-base);
 	font-style: normal;
 	font-weight: 400;
 	font-size: 15px;
 	line-height: 26px;
-	color: #4f547b;
+	color: var(--color-secondary-text);
 }
 
 .user-page .settings .member-media-frame {
@@ -295,7 +295,7 @@
 	font-weight: 400;
 	font-size: 16px;
 	line-height: 18px;
-	color: #140342;
+	color: var(--color-main-text);
 }
 
 .user-page .settings .media-change-box p {
@@ -305,7 +305,7 @@
 	font-weight: 400;
 	font-size: 14px;
 	line-height: 16px;
-	color: #4f547b;
+	color: var(--color-secondary-text);
 }
 
 .user-page .settings .up-del-box {
@@ -313,7 +313,7 @@
 	width: 37px;
 	height: 37px;
 	display: flex;
-	background: #cbcbcb;
+	background: var(--color-surface-muted);
 	border-radius: 8px;
 	justify-content: center;
 	align-items: center;
@@ -340,7 +340,7 @@
 .user-page {
 	width: 100%;
 	min-height: 70vh;
-	background: #fff;
+	background: var(--color-page-background);
 }
 
 .user-page .my-page-frame {
@@ -361,8 +361,8 @@
 	justify-content: flex-start;
 	align-items: center;
 	margin-bottom: 18px;
-	border-bottom: 2px solid #d5ddd2;
-	color: #253126;
+	border-bottom: 2px solid var(--color-border);
+	color: var(--color-primary-green);
 	font-family: inherit;
 	font-size: 30px;
 	font-weight: 700;
@@ -371,13 +371,13 @@
 .user-page .my-page-left .menu-content {
 	margin-top: 0;
 	padding: 24px;
-	border: 1px solid #d5ddd2;
+	border: 1px solid var(--color-border);
 	border-radius: 16px;
-	background: #fff;
+	background: var(--color-white);
 	box-shadow:
-		0 2px 6px rgba(0, 0, 0, 0.12),
-		0 10px 24px rgba(0, 0, 0, 0.08),
-		0 22px 48px rgba(0, 0, 0, 0.035);
+		0 2px 6px rgba(var(--color-black-rgb), 0.12),
+		0 10px 24px rgba(var(--color-black-rgb), 0.08),
+		0 22px 48px rgba(var(--color-black-rgb), 0.035);
 }
 
 .user-page .my-page-right {
@@ -388,37 +388,37 @@
 
 .user-page .order-info-box {
 	padding: 24px;
-	border: 1px solid #d5ddd2;
-	background: #fff;
+	border: 1px solid var(--color-border);
+	background: var(--color-white);
 	box-shadow:
-		0 2px 6px rgba(0, 0, 0, 0.12),
-		0 10px 24px rgba(0, 0, 0, 0.08),
-		0 22px 48px rgba(0, 0, 0, 0.035);
+		0 2px 6px rgba(var(--color-black-rgb), 0.12),
+		0 10px 24px rgba(var(--color-black-rgb), 0.08),
+		0 22px 48px rgba(var(--color-black-rgb), 0.035);
 }
 
 .user-page .order-info-box .order-user-avatar {
 	width: 112px;
 	height: 112px;
-	border: 3px solid #d7e5d3;
+	border: 3px solid var(--color-border);
 	border-radius: 50%;
 	object-fit: cover;
 	filter: none;
 }
 
 .user-page .order-info-box .order-user-avatar-placeholder {
-	color: #788a75;
-	background: #edf3eb;
+	color: var(--color-secondary-text);
+	background: var(--color-page-background);
 }
 
 .user-page .order-info-box .order-user-icon-box .order-user-prof-img {
 	width: 100%;
 	height: 100%;
-	color: #fff;
+	color: var(--color-white);
 }
 
 .user-page .settings .member-media-frame .mb-image-placeholder {
-	color: #788a75;
-	background: #edf3eb;
+	color: var(--color-secondary-text);
+	background: var(--color-page-background);
 }
 
 .user-page .order-info-box .order-user-icon-box {
@@ -428,13 +428,13 @@
 	height: 34px;
 	align-items: center;
 	justify-content: center;
-	border: 2px solid #fff;
-	background: #38843b;
+	border: 2px solid var(--color-border);
+	background: var(--color-primary-green);
 }
 
 .user-page .order-info-box .order-user-name {
 	margin-top: 18px;
-	color: #253126;
+	color: var(--color-primary-green);
 	font-family: inherit;
 	font-size: 22px;
 	font-weight: 700;
@@ -447,10 +447,10 @@
 	max-width: 100%;
 	margin-top: 8px;
 	padding: 5px 12px;
-	border: 1px solid #b8cdb3;
+	border: 1px solid var(--color-border-strong);
 	border-radius: 999px;
-	background: #f2f7f0;
-	color: #326d35;
+	background: var(--color-page-background);
+	color: var(--color-primary-green);
 	font-family: inherit;
 	font-size: 13px;
 	font-weight: 600;
@@ -465,8 +465,8 @@
 	padding-top: 18px;
 	justify-content: center;
 	gap: 18px;
-	border-top: 1px solid #d5ddd2;
-	color: #447348;
+	border-top: 1px solid var(--color-border);
+	color: var(--color-primary-green);
 }
 
 .user-page .order-info-box .user-media-box svg {
@@ -476,7 +476,7 @@
 .user-page .order-info-box .user-desc {
 	width: 100%;
 	margin: 16px 0 0;
-	color: #525d51;
+	color: var(--color-main-text);
 	font-family: inherit;
 	font-size: 14px;
 	line-height: 1.65;
@@ -504,7 +504,7 @@
 }
 
 .user-page .settings .spec-label {
-	color: #344333;
+	color: var(--color-primary-green);
 	font-family: inherit;
 	font-size: 14px;
 	font-weight: 700;
@@ -514,11 +514,11 @@
 .user-page .settings .spec-input,
 .user-page .settings .spec-textarea {
 	margin-top: 7px;
-	border: 1.5px solid #b8c4b5;
+	border: 1.5px solid var(--color-border-strong);
 	border-radius: 9px;
-	background: #fff;
+	background: var(--color-white);
 	box-shadow: none;
-	color: #283328;
+	color: var(--color-primary-green);
 	font-family: inherit;
 	font-size: 15px;
 }
@@ -536,9 +536,9 @@
 
 .user-page .settings .spec-input:focus,
 .user-page .settings .spec-textarea:focus {
-	border-color: #38843b;
+	border-color: var(--color-primary-green);
 	outline: none;
-	box-shadow: 0 0 0 3px rgba(56, 132, 59, 0.14);
+	box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.14);
 }
 
 .user-page .settings .member-media-frame {
@@ -546,15 +546,15 @@
 	gap: 18px;
 	margin: 0;
 	padding: 16px;
-	border: 1px dashed #aebda9;
+	border: 1px dashed var(--color-border-strong);
 	border-radius: 12px;
-	background: #fbfcfa;
+	background: var(--color-white);
 }
 
 .user-page .settings .member-media-frame .mb-image {
 	width: 88px;
 	height: 88px;
-	border: 2px solid #d7e5d3;
+	border: 2px solid var(--color-border);
 	border-radius: 50%;
 	object-fit: cover;
 }
@@ -565,21 +565,21 @@
 }
 
 .user-page .settings .media-change-box span {
-	color: #2b382a;
+	color: var(--color-primary-green);
 	font-size: 15px;
 	font-weight: 700;
 }
 
 .user-page .settings .media-change-box p {
 	margin: 5px 0 10px;
-	color: #697367;
+	color: var(--color-secondary-text);
 }
 
 .user-page .settings .up-del-box {
 	width: 40px;
 	height: 40px;
-	background: #e8f0e5;
-	color: #326d35;
+	background: var(--color-page-background);
+	color: var(--color-primary-green);
 }
 
 .user-page .settings .save-box {
@@ -590,7 +590,7 @@
 	min-width: 140px;
 	padding: 10px 22px;
 	border-radius: 9px;
-	background: #38843b;
+	background: var(--color-primary-green);
 	font-size: 15px;
 	font-weight: 600;
 	text-transform: none;
@@ -598,7 +598,7 @@
 }
 
 .user-page .settings .save-box .MuiButton-root:hover {
-	background: #286d30;
+	background: var(--color-primary-green);
 }
 
 @media (max-width: 1000px) {

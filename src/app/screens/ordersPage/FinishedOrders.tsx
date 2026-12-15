@@ -1,7 +1,6 @@
 import React from "react";
 import { Box, Stack } from "@mui/material";
 import TabPanel from "@mui/lab/TabPanel";
-import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
 import PauseIcon from "@mui/icons-material/Pause";
 import ImageWithPlaceholder from "../../components/ImageWithPlaceholder";
@@ -12,6 +11,7 @@ import { retrieveFinishedOrders } from "./selector";
 import { Product } from "../../../lib/types/product";
 import { serverApi } from "../../../lib/config";
 import { Order, OrderItem } from "../../../lib/types/order";
+import OrderSummary from "./OrderSummary";
 import {
   formatProductQuantity,
   getPricePerDisplayUnit,
@@ -64,24 +64,16 @@ export default function FinishedOrders() {
               </Box>
 
               <Box className={"total-price-box"}>
-                <Box className={"box-total"}>
-                  <p>Product price</p>
-                  <p>${order.orderTotal - order.orderDelivery}</p>
-                  <AddIcon className="order-summary-icon" sx={{ ml: "20px" }} aria-hidden="true" />
-                  <p>Delivery cost</p>
-                  <p>${order.orderDelivery}</p>
-                  <PauseIcon className="order-summary-icon" sx={{ ml: "20px" }} aria-hidden="true" />
-                  <p>Total</p>
-                  <p>${order.orderTotal}</p>
-                </Box>
+                <OrderSummary order={order} />
               </Box>
             </Box>
           );
         })}
 
         {!finishedOrders || (finishedOrders.length === 0 && (
-          <Box display={"flex"} flexDirection={"row"} justifyContent={"center"}>
-            <ImageWithPlaceholder alt="No orders" style={{ width: 300, height: 300 }} />
+          <Box className="order-empty-state">
+            <img src="/images/empty-orders.svg" alt="" />
+            <p>No orders yet</p>
           </Box>
         ))}
       </Stack>

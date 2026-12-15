@@ -37,10 +37,22 @@ import { useGlobals } from "../../hooks/useGlobals";
 import MemberService from "../../services/Member.Service";
 import { serverApi } from "../../../lib/config";
 import { AppDispatch, RootState } from "../../store";
-import { addStoreProduct, setStoreProducts, updateStoreProduct } from "./storeDashboardSlice";
-import { selectStoreProducts, selectStoreProductsLoaded } from "./storeDashboardSelector";
+import {
+    addStoreProduct,
+    setStoreCoupons,
+    setStoreProducts,
+    updateStoreProduct,
+} from "./slice";
+import {
+    selectStoreCoupons,
+    selectStoreCouponsLoaded,
+    selectStoreProducts,
+    selectStoreProductsLoaded,
+} from "./selector";
 import { clearProductsQueryCache } from "../productsPage/slice";
 import ImageWithPlaceholder from "../../components/ImageWithPlaceholder";
+import CouponService from "../../services/Coupon.Service";
+import { CouponStatus } from "../../../lib/enums/coupon.enum";
 
 const storeProductTypes: Record<StoreType, ProductType> = {
     [StoreType.FRUIT_STORE]: ProductType.FRUIT,
@@ -79,6 +91,7 @@ interface ProductFormState {
     productUnit: ProductUnit;
     productDesc: string;
     productStatus: ProductStatus;
+    couponId: string;
 }
 
 interface ProductEditFormState {
@@ -87,6 +100,7 @@ interface ProductEditFormState {
     productLeftCount: string;
     productDesc: string;
     productStatus: ProductStatus;
+    couponId: string;
 }
 
 const createInitialProductForm = (productType: ProductType | ""): ProductFormState => ({
@@ -97,6 +111,7 @@ const createInitialProductForm = (productType: ProductType | ""): ProductFormSta
     productUnit: ProductUnit.KG,
     productDesc: "",
     productStatus: ProductStatus.PAUSE,
+    couponId: "",
 });
 
 export default function StoreProducts() {
@@ -105,10 +120,17 @@ export default function StoreProducts() {
     const dispatch = useDispatch<AppDispatch>();
     const products = useSelector((state: RootState) => selectStoreProducts(state, storeId));
     const productsLoaded = useSelector((state: RootState) => selectStoreProductsLoaded(state, storeId));
+    const storeCoupons = useSelector((state: RootState) =>
+        storeId ? selectStoreCoupons(state, storeId) : []
+    );
+    const storeCouponsLoaded = useSelector((state: RootState) =>
+        storeId ? selectStoreCouponsLoaded(state, storeId) : false
+    );
     const [storeType, setStoreType] = useState(authMember?.storeType);
     const initialProductType = storeType ? storeProductTypes[storeType] : "";
     const [loading, setLoading] = useState(!productsLoaded);
     const [loadError, setLoadError] = useState(false);
+    const selectableCoupons = storeCoupons.filter((coupon) => coupon.couponStatus === CouponStatus.ACTIVE);
     const [waitingForApproval, setWaitingForApproval] = useState(false);
     const [createDialogOpen, setCreateDialogOpen] = useState(false);
     const [productForm, setProductForm] = useState<ProductFormState>(() => createInitialProductForm(initialProductType));
@@ -166,6 +188,17 @@ export default function StoreProducts() {
     }, [dispatch, storeId]);
 
     useEffect(() => {
+        if (!storeId || storeCouponsLoaded) return;
+        let isMounted = true;
+        new CouponService().getStoreCoupons()
+            .then((coupons) => {
+                if (isMounted) dispatch(setStoreCoupons({ storeId, coupons }));
+            })
+            .catch((error) => console.error("Could not load store coupons:", error));
+        return () => { isMounted = false; };
+    }, [dispatch, storeCouponsLoaded, storeId]);
+
+    useEffect(() => {
         if (storeType) return;
 
         let isMounted = true;
@@ -212,6 +245,9 @@ export default function StoreProducts() {
             productLeftCount: String(product.productLeftCount),
             productDesc: product.productDesc ?? "",
             productStatus: product.productStatus,
+            couponId: typeof product.couponId === "string"
+                ? product.couponId
+                : product.couponId?._id ?? product.couponId?.couponId ?? "",
         });
         setEditError("");
     };
@@ -256,6 +292,7 @@ export default function StoreProducts() {
                 productLeftCount: stockCount,
                 productDesc: editForm.productDesc.trim(),
                 productStatus: editForm.productStatus,
+                couponId: editForm.couponId || null,
             };
             const updatedProduct = await new ProductService().updateStoreProduct(editingProduct._id, input);
             if (storeId) dispatch(updateStoreProduct({ storeId, product: updatedProduct }));
@@ -345,6 +382,7 @@ export default function StoreProducts() {
                 productLeftCount: stockCount,
                 productDesc: productForm.productDesc.trim() || undefined,
                 productImages: selectedProductImages,
+                couponId: productForm.couponId || null,
             };
             const createdProduct = await new ProductService().createStoreProduct(input);
             if (storeId) dispatch(addStoreProduct({ storeId, product: createdProduct }));
@@ -546,6 +584,24 @@ export default function StoreProducts() {
                                 </FormControl>
                             </Grid>
                             <Grid item xs={12}>
+                                <FormControl fullWidth>
+                                    <InputLabel id="store-product-coupon-label">Coupon</InputLabel>
+                                    <Select
+                                        labelId="store-product-coupon-label"
+                                        label="Coupon"
+                                        value={productForm.couponId}
+                                        onChange={(event) => updateFormField("couponId", String(event.target.value))}
+                                    >
+                                        <MenuItem value="">No coupon</MenuItem>
+                                        {selectableCoupons.map((coupon) => (
+                                            <MenuItem key={coupon._id} value={coupon._id}>
+                                                {coupon.couponName} ({coupon.couponCode})
+                                            </MenuItem>
+                                        ))}
+                                    </Select>
+                                </FormControl>
+                            </Grid>
+                            <Grid item xs={12}>
                                 <TextField
                                     label="Description"
                                     value={productForm.productDesc}
@@ -670,6 +726,24 @@ export default function StoreProducts() {
                                         required
                                         fullWidth
                                     />
+                                </Grid>
+                                <Grid item xs={12}>
+                                    <FormControl fullWidth>
+                                        <InputLabel id="edit-store-product-coupon-label">Coupon</InputLabel>
+                                        <Select
+                                            labelId="edit-store-product-coupon-label"
+                                            label="Coupon"
+                                            value={editForm.couponId}
+                                            onChange={(event) => setEditForm({ ...editForm, couponId: String(event.target.value) })}
+                                        >
+                                            <MenuItem value="">No coupon</MenuItem>
+                                            {selectableCoupons.map((coupon) => (
+                                                <MenuItem key={coupon._id} value={coupon._id}>
+                                                    {coupon.couponName} ({coupon.couponCode})
+                                                </MenuItem>
+                                            ))}
+                                        </Select>
+                                    </FormControl>
                                 </Grid>
                                 <Grid item xs={12}>
                                     <TextField

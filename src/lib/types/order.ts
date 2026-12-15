@@ -1,5 +1,6 @@
 
 import { OrderStatus } from "../enums/order.enum";
+import { CouponDiscountType } from "../enums/coupon.enum";
 import { Product } from "./product";
 
 export interface OrderItemInput {
@@ -23,6 +24,11 @@ export interface Order {
     _id: string;
     orderTotal: number;
     orderDelivery: number;
+    orderSubtotal?: number;
+    orderDiscount?: number;
+    couponId?: string;
+    couponCode?: string;
+    couponDiscountType?: CouponDiscountType;
     orderStatus: OrderStatus;
     memberId: string;
     createdAt: Date;

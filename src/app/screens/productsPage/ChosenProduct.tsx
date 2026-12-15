@@ -28,6 +28,8 @@ import { serverApi } from "../../../lib/config";
 import { CartItem } from "../../../lib/types/search";
 import { useGlobals } from "../../hooks/useGlobals";
 import { MemberType } from "../../../lib/enums/member.enum";
+import { getProductCoupon } from "../../../lib/utils/productCoupon";
+import { ProductCouponBadge, ProductCouponPricing } from "../../components/ProductCouponDisplay";
 
 /** REDUX SLICE & SELECTOR **/
 const productsRetviever = createSelector(
@@ -158,6 +160,7 @@ export default function ChosenProduct(props: ChosenProductsProps) {
   const hasSellableQuantity = product.productLeftCount >= quantityStep;
   const addToCartLabel = product.productUnit === ProductUnit.GRAM ? "Add 100 g to cart" : "Add to cart";
   const productImages = product.productImages ?? [];
+  const coupon = getProductCoupon(product.couponId);
 
   return (
     <main className="chosen-product">
@@ -168,6 +171,7 @@ export default function ChosenProduct(props: ChosenProductsProps) {
         </div>
         <div className="product-detail-grid">
           <section className="product-detail-gallery" aria-label="Product images">
+            {coupon && <ProductCouponBadge coupon={coupon} />}
             {productImages.length > 0 ? (
               <Swiper
                 loop={productImages.length > 1}
@@ -232,7 +236,7 @@ export default function ChosenProduct(props: ChosenProductsProps) {
                 <span className="product-detail-price-label">
                   Price per {getProductPriceUnitLabel(product.productUnit)}
                 </span>
-                <strong className="product-detail-price">${Number(product.productPrice).toFixed(2)}</strong>
+                <ProductCouponPricing price={product.productPrice} coupon={coupon} unitLabel="" className="product-detail-coupon-pricing" />
               </div>
               <span className="product-detail-stock">
                 {product.productLeftCount > 0
@@ -253,6 +257,9 @@ export default function ChosenProduct(props: ChosenProductsProps) {
                   price: product.productPrice,
                   image: productImages[0] ?? "",
                   productUnit: product.productUnit,
+                  storeId: product.storeId,
+                  couponCode: coupon?.couponCode,
+                  couponDetails: coupon ?? undefined,
                 })}
               >
                 {product.productLeftCount === 0

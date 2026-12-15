@@ -25,7 +25,7 @@ export default function NewProducts({ onAdd }: NewProductsProps) {
         <div className="new-products-frame">
             <Container>
                 <Stack className="home-product-section">
-                    <Box className="category-title home-product-section-title">What’s best this week</Box>
+                    <Box className="category-title home-product-section-title">Wats new this week</Box>
                     <Box component="p" className="home-product-section-description">
                         These are the four freshly picked products we’re most excited about this week.
                     </Box>

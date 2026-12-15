@@ -1,13 +1,33 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap');
 
 :root {
-  --color-primary-green: #277D32;
-  --color-dark-green: #277D32;
-  --color-hero-background: #DDE1E8;
-  --color-main-text: #171717;
-  --color-secondary-text: #747B80;
+  /* Fallbacks; Material UI publishes the active palette here at runtime. */
+  --color-primary-green: #004E64;
+  --color-dark-green: #004E64;
+  --color-primary-rgb: 0, 78, 100;
+  --color-dark-green-rgb: 0, 78, 100;
+  --site-navbar-bottom-height: 58px;
+  --color-accent-rgb: 198, 155, 85;
+  --color-secondary-rgb: 102, 115, 107;
+  --color-white-rgb: 255, 255, 255;
+  --color-black-rgb: 0, 0, 0;
+  --color-accent: #C69B55;
+  --color-accent-dark: #76551B;
+  --color-accent-soft: #F8F0E2;
+  --color-hero-background: #F1F2EA;
+  --color-page-background: #F8F8F3;
+  --color-surface-muted: #F1F4ED;
+  --color-main-text: #1F2A23;
+  --color-secondary-text: #66736B;
+  --color-border: #DDE5DB;
+  --color-border-strong: #BCCABB;
+  --color-success: #2E6B42;
+  --color-success-soft: #EAF3E8;
+  --color-danger: #B83D35;
+  --color-danger-dark: #9F302A;
+  --color-danger-soft: #FBE8E6;
+  --color-black: #000000;
   --color-white: #FFFFFF;
-  --color-accent-orange: #F28C38;
   --font-family-base: "DM Sans", sans-serif;
 }
 
@@ -16,9 +36,10 @@
   font-style: normal;
 }
 
-/* 38843B */
 body {
   margin: 0;
+  color: var(--color-main-text);
+  background: var(--color-page-background);
   font-family: var(--font-family-base);
   font-size: 16px;
   font-weight: 400;
@@ -30,8 +51,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #7b8977;
-  background: #f1f5ef;
+  color: var(--color-secondary-text);
+  background: var(--color-surface-muted);
 }
 
 .image-placeholder svg {

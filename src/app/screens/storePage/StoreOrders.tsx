@@ -21,8 +21,8 @@ import { Product } from "../../../lib/types/product";
 import OrderService from "../../services/Order.service";
 import { useGlobals } from "../../hooks/useGlobals";
 import { AppDispatch, RootState } from "../../store";
-import { setStoreOrders, updateStoreOrderStatus } from "./storeDashboardSlice";
-import { selectStoreOrders, selectStoreOrdersLoaded } from "./storeDashboardSelector";
+import { setStoreOrders, updateStoreOrderStatus } from "./slice";
+import { selectStoreOrders, selectStoreOrdersLoaded } from "./selector";
 
 const isWaitingForStoreApproval = (error: unknown): boolean => {
     if (!axios.isAxiosError(error) || error.response?.status !== 403) return false;
@@ -167,6 +167,7 @@ export default function StoreOrders() {
                                 <TableCell align="center">Customer</TableCell>
                                 <TableCell align="center">Items</TableCell>
                                 <TableCell align="center">Amount</TableCell>
+                                <TableCell align="center">Coupon deduction</TableCell>
                                 <TableCell align="center">Total</TableCell>
                                 <TableCell align="center">Status</TableCell>
                                 <TableCell align="center">Action</TableCell>
@@ -175,6 +176,8 @@ export default function StoreOrders() {
                         <TableBody>
                             {visibleOrders.map((order) => {
                                 const customer = typeof order.memberId === "object" ? order.memberId : undefined;
+                                const orderSubtotal = order.orderSubtotal ??
+                                    order.orderTotal - order.orderDelivery + (order.orderDiscount ?? 0);
 
                                 return (
                                     <TableRow key={order._id}>
@@ -221,7 +224,10 @@ export default function StoreOrders() {
                                             </Stack>
                                         </TableCell>
                                         <TableCell align="center">
-                                            ${(order.orderTotal - order.orderDelivery).toFixed(2)}
+                                            ${orderSubtotal.toFixed(2)}
+                                        </TableCell>
+                                        <TableCell align="center">
+                                            ${(order.orderDiscount ?? 0).toFixed(2)}
                                         </TableCell>
                                         <TableCell align="center">${order.orderTotal.toFixed(2)}</TableCell>
                                         <TableCell align="center">

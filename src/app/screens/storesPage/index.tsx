@@ -4,7 +4,7 @@ import EmojiEventsOutlinedIcon from "@mui/icons-material/EmojiEventsOutlined";
 import { Box, Card, CardActionArea, CardContent, CardMedia, Chip, Container, Grid, Typography } from "@mui/material";
 import { useHistory } from "react-router-dom";
 import MemberService from "../../services/Member.Service";
-import { serverApi } from "../../../lib/config";
+import { profileImageUrl } from "../../../lib/config";
 import { sweetErrorHandling } from "../../../lib/sweetAlert";
 import { AppDispatch } from "../../store";
 import { setStores } from "./slice";
@@ -69,25 +69,25 @@ export default function StoresPage() {
                                     height: "100%",
                                     mx: { xs: "auto", lg: 0 },
                                     overflow: "hidden",
-                                    border: "1px solid #E1E9E0",
+                                    border: "1px solid var(--color-border)",
                                     borderRadius: 3,
-                                    boxShadow: "0 6px 22px rgba(28, 57, 34, 0.08)",
+                                    boxShadow: "0 6px 22px rgba(var(--color-secondary-rgb), 0.08)",
                                     transition: "transform 160ms ease, box-shadow 160ms ease",
                                     "&:hover": {
                                         transform: "translateY(-4px)",
-                                        boxShadow: "0 14px 30px rgba(28, 57, 34, 0.15)",
+                                        boxShadow: "0 14px 30px rgba(var(--color-secondary-rgb), 0.15)",
                                     },
                                 }}
                             >
                                 <CardActionArea
-                                    onClick={() => history.push(`/products?storeId=${encodeURIComponent(store._id)}`)}
+                                    onClick={() => history.push(`/products/store/${encodeURIComponent(store._id)}`)}
                                     sx={{ height: "100%", display: "flex", flexDirection: "column", alignItems: "stretch" }}
                                 >
                                     <Box sx={{ position: "relative" }}>
                                         <CardMedia
                                             component="img"
                                             height="190"
-                                            image={store.storeImage ? `${serverApi}/${store.storeImage}` : "/images/store-default.jpg"}
+                                            image={store.storeImage ? profileImageUrl(store.storeImage) : "/images/store-default.jpg"}
                                             alt={store.storeName}
                                             sx={{ objectFit: "cover" }}
                                         />
@@ -102,10 +102,10 @@ export default function StoresPage() {
                                                 height: 32,
                                                 px: 0.5,
                                                 borderRadius: 999,
-                                                bgcolor: "#FFF7DC",
-                                                color: "#775600",
+                                                bgcolor: "var(--color-accent-soft)",
+                                                color: "var(--color-accent-dark)",
                                                 fontWeight: 700,
-                                                "& .MuiChip-icon": { color: "#E5A900" },
+                                                "& .MuiChip-icon": { color: "var(--color-accent-dark)" },
                                             }}
                                         />
                                     </Box>
@@ -124,7 +124,7 @@ export default function StoresPage() {
                                             variant="overline"
                                             sx={{
                                                 mb: 0.5,
-                                                color: "#38843B",
+                                                color: "var(--color-primary-green)",
                                                 fontWeight: 700,
                                                 letterSpacing: 1,
                                                 textTransform: "capitalize",
@@ -136,7 +136,7 @@ export default function StoresPage() {
                                             variant="h5"
                                             component="h2"
                                             sx={{
-                                                color: "#24312A",
+                                                color: "var(--color-main-text)",
                                                 fontSize: 22,
                                                 fontWeight: 700,
                                                 lineHeight: 1.25,
@@ -163,8 +163,8 @@ export default function StoresPage() {
                                                 label={store.storePoints ?? 0}
                                                 size="small"
                                                 sx={{
-                                                    bgcolor: "#EAF4E8",
-                                                    color: "#2F7135",
+                                                    bgcolor: "var(--color-success-soft)",
+                                                    color: "var(--color-success)",
                                                     fontWeight: 700,
                                                 }}
                                             />

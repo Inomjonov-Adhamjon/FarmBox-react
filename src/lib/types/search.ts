@@ -1,4 +1,5 @@
 import { ProductUnit } from "../enums/product.enum";
+import { ProductCouponSummary } from "./product";
 
 export interface CartItem {
     _id: string;
@@ -7,4 +8,7 @@ export interface CartItem {
     price: number;
     image: string;
     productUnit?: ProductUnit;
+    storeId?: string;
+    couponCode?: string;
+    couponDetails?: ProductCouponSummary;
 }

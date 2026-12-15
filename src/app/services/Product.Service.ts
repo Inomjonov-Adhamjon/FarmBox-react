@@ -20,7 +20,7 @@ class ProductService {
             if (input.storeId)
                 url += `&storeId=${encodeURIComponent(input.storeId)}`;
             if (input.search)
-                url += `&search=${input.search}`;
+                url += `&search=${encodeURIComponent(input.search)}`;
 
             const result = await axios.get(url);
             console.log("getproducts", result)
@@ -54,6 +54,7 @@ class ProductService {
             formData.append("productLeftCount", String(input.productLeftCount));
             formData.append("productUnit", input.productUnit);
             formData.append("productStatus", input.productStatus);
+            if (input.couponId) formData.append("couponId", input.couponId);
             if (input.productDesc) formData.append("productDesc", input.productDesc);
             input.productImages.forEach((image) => formData.append("productImages", image));
 
@@ -74,9 +75,15 @@ class ProductService {
 
     public async updateStoreProduct(productId: string, input: UpdateStoreProductInput): Promise<Product> {
         try {
+            const payload = {
+                ...input,
+                ...(input.couponId !== undefined
+                    ? { couponId: input.couponId || null }
+                    : {}),
+            };
             const result = await axios.post<{ product: Product }>(
                 `${this.path}/storeProduct/update/${encodeURIComponent(productId)}`,
-                input,
+                payload,
                 { withCredentials: true }
             );
             return result.data.product;

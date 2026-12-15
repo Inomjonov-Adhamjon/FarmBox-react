@@ -239,7 +239,7 @@ export default function AuthenticationModal(props: AuthenticationModalProps) {
       BackdropComponent={Backdrop}
       BackdropProps={{
         timeout: 250,
-        sx: { backgroundColor: "rgba(0, 0, 0, 0.45)" },
+        sx: { backgroundColor: "rgba(var(--color-black-rgb), 0.45)" },
       }}
     >
       <Fade in={isOpen}>
@@ -255,7 +255,7 @@ export default function AuthenticationModal(props: AuthenticationModalProps) {
               className="auth-login-cover"
               style={{
                 backgroundImage:
-                  'linear-gradient(rgba(6, 28, 17, 0.16), rgba(6, 28, 17, 0.22)), url("/images/login%20signup%20leaves.jpg")',
+                  'linear-gradient(rgba(var(--color-secondary-rgb), 0.16), rgba(var(--color-secondary-rgb), 0.22)), url("/images/login%20signup%20leaves.jpg")',
               }}
             >
               <img className="auth-brand-mark" src="/icons2/main-icon.png" alt="FarmBox" />

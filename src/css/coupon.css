@@ -1,0 +1,877 @@
+/* Coupon detail page and coupon catalog styles. */
+
+.products-page .coupon-detail-card {
+  margin-bottom: 24px;
+  padding: 26px 30px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 28px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: linear-gradient(110deg, var(--color-page-background) 0%, var(--color-white) 100%);
+  box-shadow: 0 4px 18px rgba(var(--color-secondary-rgb), 0.06);
+}
+
+.products-page .coupon-detail-main h2 {
+  margin: 0;
+  color: var(--color-main-text);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 30px;
+}
+
+.products-page .coupon-detail-main > p:not(.products-eyebrow) {
+  margin: 8px 0 0;
+  color: var(--color-secondary-text);
+  line-height: 1.5;
+}
+
+.products-page .coupon-detail-facts {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  color: var(--color-primary-green);
+  font-size: 14px;
+}
+
+.products-page .coupon-detail-claim {
+  min-width: 190px;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 16px 18px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: 12px;
+  background: var(--color-white);
+}
+
+.products-page .coupon-detail-claim > span {
+  color: var(--color-secondary-text);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.products-page .coupon-detail-claim strong {
+  color: var(--color-primary-green);
+  font-size: 18px;
+  letter-spacing: 0.12em;
+}
+
+.products-page .coupon-detail-claim button {
+  min-height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 7px;
+  color: var(--color-white);
+  background: var(--color-primary-green);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.products-page .coupon-products-container {
+  max-width: 1348px;
+}
+
+.products-page .coupon-page-heading {
+  margin-bottom: 24px;
+}
+
+.products-page .coupon-breadcrumb {
+  margin-bottom: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  color: var(--color-secondary-text);
+  font-size: 14px;
+}
+
+.products-page .coupon-breadcrumb a {
+  color: var(--color-primary-green);
+  text-decoration: none;
+}
+
+.products-page .coupon-breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.products-page .coupon-breadcrumb [aria-current="page"] {
+  overflow: hidden;
+  color: var(--color-main-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.products-page .coupon-page-heading h1 {
+  margin: 0;
+  color: var(--color-main-text);
+  font-family: var(--font-family-base);
+  font-size: clamp(30px, 3vw, 40px);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.products-page .coupon-top-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(270px, 0.92fr);
+  align-items: start;
+  column-gap: 14px;
+}
+
+.products-page .coupon-main-column {
+  min-width: 0;
+}
+
+.products-page .coupon-sticky-sidebar {
+  position: sticky;
+  top: var(--site-navbar-bottom-height);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.products-page .coupon-sticky-sidebar .coupon-detail-card {
+  margin-bottom: 0;
+}
+
+.products-page .coupon-top-layout .coupon-detail-card {
+  border: 1.5px solid var(--color-border-strong);
+  background: var(--color-white);
+  box-shadow: 0 8px 24px rgba(var(--color-secondary-rgb), 0.1);
+}
+
+.products-page .coupon-store-info-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  padding: 18px;
+  border-top: 4px solid var(--color-primary-green) !important;
+  border-radius: 18px;
+  background: var(--color-white) !important;
+  box-shadow: 0 8px 24px rgba(var(--color-secondary-rgb), 0.1) !important;
+}
+
+.products-page .coupon-store-info-image {
+  width: 100%;
+  height: 148px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.products-page .coupon-store-info-card h2 {
+  margin: 2px 0 4px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-main-text);
+  font-size: 23px;
+  font-weight: 750;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.products-page .coupon-store-info-card p {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--color-accent);
+  border-radius: 0 7px 7px 0;
+  color: var(--color-main-text);
+  background: var(--color-page-background);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.products-page .coupon-store-products-link {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 4px;
+}
+
+.products-page .coupon-top-layout > .coupon-overview {
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.products-page .coupon-overview {
+  margin-bottom: 34px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 22px;
+}
+
+.products-page .coupon-overview .selected-store-card,
+.products-page .coupon-overview .coupon-detail-card {
+  min-width: 0;
+  height: 100%;
+  margin-bottom: 0;
+}
+
+.products-page .coupon-store-card .selected-store-action {
+  height: 100%;
+  grid-template-columns: minmax(120px, 175px) minmax(0, 1fr);
+  gap: 18px;
+}
+
+.products-page .coupon-store-card .selected-store-image {
+  height: 100%;
+  min-height: 210px;
+  max-height: 270px;
+}
+
+.products-page .coupon-store-card .selected-store-topline {
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.products-page .coupon-overview-offer {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  gap: 20px;
+  padding: 24px;
+}
+
+.products-page .coupon-active-badge {
+  width: fit-content;
+  margin-bottom: 12px;
+  padding: 6px 11px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  color: var(--color-main-text);
+  background: var(--color-accent);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.products-page .coupon-overview-offer .coupon-detail-main h2 {
+  font-size: clamp(23px, 2.2vw, 30px);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.products-page .coupon-overview-offer .coupon-detail-facts {
+  margin-top: 14px;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.products-page .coupon-order-note {
+  margin: 14px 0 0;
+  color: var(--color-secondary-text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.products-page .coupon-overview-offer .coupon-detail-claim {
+  min-width: 170px;
+}
+
+.products-page .coupon-top-layout .coupon-store-card,
+.products-page .coupon-top-layout .coupon-overview-offer {
+  width: 100%;
+  min-width: 0;
+  height: auto;
+}
+
+.products-page .coupon-top-layout .coupon-store-card .selected-store-action {
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px;
+}
+
+.products-page .coupon-top-layout .coupon-store-card .selected-store-image {
+  min-height: 112px;
+  max-height: 112px;
+  height: 112px;
+  border-radius: 8px;
+}
+
+.products-page .coupon-top-layout .coupon-store-card .selected-store-name {
+  margin-top: 5px;
+  font-size: 16px;
+}
+
+.products-page .coupon-top-layout .coupon-store-card .selected-store-details {
+  margin-top: 9px;
+  gap: 5px;
+}
+
+.products-page .coupon-top-layout .coupon-store-card .selected-store-detail {
+  font-size: 11px;
+}
+
+.products-page .coupon-top-layout .coupon-store-card .selected-store-description {
+  display: none;
+}
+
+.products-page .coupon-top-layout .coupon-overview-offer {
+  display: block;
+  padding: 24px;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 18px;
+  background: var(--color-white);
+  box-shadow: 0 8px 24px rgba(var(--color-secondary-rgb), 0.1);
+}
+
+.products-page .coupon-offer-heading {
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.products-page .coupon-offer-heading .coupon-active-badge {
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 999px;
+  color: var(--color-main-text);
+  background: var(--color-accent);
+  font-size: 14px;
+  letter-spacing: 0;
+}
+
+.products-page .coupon-offer-dates {
+  color: var(--color-main-text);
+  font: 16px/1.2 monospace;
+  white-space: nowrap;
+}
+
+.products-page .coupon-offer-value {
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-white);
+}
+
+.products-page .coupon-offer-value div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.products-page .coupon-offer-value div:last-child {
+  align-items: flex-end;
+}
+
+.products-page .coupon-offer-value span {
+  color: var(--color-secondary-text);
+  font-size: 14px;
+}
+
+.products-page .coupon-offer-value div:first-child strong {
+  color: var(--color-accent-dark);
+  font-size: clamp(22px, 2.3vw, 32px);
+  line-height: 1;
+}
+
+.products-page .coupon-offer-value div:last-child strong {
+  color: var(--color-primary-green);
+  font-size: 15px;
+  letter-spacing: .08em;
+  overflow-wrap: anywhere;
+}
+
+.products-page .coupon-offer-note {
+  margin: 16px 0 18px;
+  color: var(--color-main-text);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.products-page .coupon-claim-button {
+  width: 100%;
+  min-height: 54px;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 9px;
+  color: var(--color-white);
+  background: var(--color-primary-green);
+  cursor: pointer;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.products-page .coupon-claim-button:hover {
+  background: var(--color-dark-green);
+}
+
+.products-page .coupon-product-section {
+  margin-top: 0;
+  padding: 44px 20px 40px;
+  border: 1px solid var(--color-border-strong);
+  border-top: 0;
+  border-radius: 0 0 14px 14px;
+  background: var(--color-white);
+  box-shadow: 0 8px 24px rgba(var(--color-secondary-rgb), 0.06);
+}
+
+.products-page .coupon-product-section .coupon-products-container {
+  width: 100%;
+  max-width: none;
+  padding-right: 0;
+  padding-left: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.products-page .coupon-product-section .products,
+.products-page .coupon-product-section .products-results,
+.products-page .coupon-product-section .coupon-products-results {
+  background: transparent;
+}
+
+.products-page .coupon-product-tabs {
+  margin-bottom: 22px;
+  display: flex;
+  gap: 32px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.products-page .coupon-product-tabs button {
+  min-height: 48px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  color: var(--color-secondary-text);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.products-page .coupon-product-tabs button[aria-selected="true"] {
+  border-bottom-color: var(--color-primary-green);
+  color: var(--color-primary-green);
+}
+
+.products-page .coupon-product-tabs button:focus-visible {
+  outline: 2px solid var(--color-primary-green);
+  outline-offset: 3px;
+}
+
+.products-page .coupon-eligibility-note {
+  margin: -6px 0 20px;
+  padding: 13px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  color: var(--color-primary-green);
+  background: var(--color-page-background);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.products-page .coupon-products-layout {
+  display: block;
+}
+
+.products-page .coupon-catalog-toolbar {
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.products-page .coupon-catalog-toolbar .products-search {
+  width: min(100%, 440px);
+}
+
+.products-page .coupon-catalog-toolbar .products-search input {
+  height: 46px;
+}
+
+.products-page .coupon-catalog-toolbar .products-sort-options {
+  display: flex;
+  gap: 8px;
+}
+
+.products-page .coupon-catalog-toolbar .products-sort-options .MuiButton-root {
+  min-width: 72px;
+  padding: 9px 16px;
+  border-radius: 9px;
+  text-transform: none;
+}
+
+.products-page .coupon-products-results .product-wrapper {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.products-page .coupon-event-gallery {
+  margin-bottom: 0;
+  overflow: hidden;
+  border-radius: 12px 12px 0 0;
+  background: var(--color-page-background);
+}
+
+.products-page .coupon-event-gallery .coupon-event-hero {
+  height: clamp(300px, 38vw, 460px);
+}
+
+.products-page .coupon-event-gallery .coupon-event-hero img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.products-page .coupon-event-grid {
+  height: clamp(360px, 38vw, 500px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  background: var(--color-white);
+}
+
+.products-page .coupon-event-grid figure {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  background: var(--color-page-background);
+}
+
+.products-page .coupon-event-grid figure img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.products-page .coupon-event-hero {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+}
+
+.products-page .coupon-event-grid .coupon-event-thumb {
+  grid-column: auto;
+  grid-row: auto;
+}
+
+.products-page .coupon-event-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(var(--color-dark-green-rgb), 0.9) 0%, rgba(var(--color-dark-green-rgb), 0.58) 58%, transparent 100%);
+}
+
+.products-page .coupon-event-hero-content {
+  position: absolute;
+  z-index: 2;
+  left: 38px;
+  bottom: 34px;
+  max-width: 520px;
+  color: var(--color-white);
+}
+
+.products-page .coupon-event-badge {
+  display: inline-block;
+  margin-bottom: 16px;
+  padding: 5px 9px;
+  border-radius: 3px;
+  background: var(--color-accent);
+  color: var(--color-main-text);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.products-page .coupon-event-dates {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.products-page .coupon-event-hero-content h1 {
+  margin: 0;
+  max-width: 500px;
+  color: var(--color-white);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(38px, 4.2vw, 58px);
+  line-height: 1.02;
+}
+
+.products-page .coupon-event-description {
+  margin: 14px 0 0;
+  max-width: 430px;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.products-page .coupon-event-image-label {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  max-width: calc(100% - 24px);
+  padding: 5px 8px;
+  border-radius: 2px;
+  background: rgba(var(--color-secondary-rgb), 0.82);
+  color: var(--color-white);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.products-page .coupon-event-nav {
+  min-height: 44px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--color-primary-green);
+}
+
+.products-page .coupon-event-nav-link {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid rgba(var(--color-white-rgb), 0.12);
+  color: var(--color-white);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.products-page .coupon-event-nav-link:hover,
+.products-page .coupon-event-nav-link:focus-visible {
+  background: var(--color-primary-green);
+  color: var(--color-white);
+}
+
+.products-page .coupon-products-heading {
+  margin: 0 0 44px;
+  text-align: center;
+}
+
+.products-page .coupon-products-heading p {
+  margin: 0 0 6px;
+  color: var(--color-secondary-text);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.products-page .coupon-products-heading h2 {
+  margin: 0;
+  color: var(--color-main-text);
+  font-size: clamp(24px, 2.4vw, 34px);
+  line-height: 1.2;
+}
+
+.products-page .coupon-products-heading span {
+  display: block;
+  margin-top: 8px;
+  color: var(--color-secondary-text);
+  font-size: 14px;
+}
+
+.products-page .coupon-catalog-toolbar {
+  margin-bottom: 22px;
+}
+
+.products-page .coupon-catalog-toolbar .products-sort-options .MuiButton-containedSecondary {
+  background: var(--color-white);
+  border: 1px solid var(--color-primary-green);
+  color: var(--color-primary-green);
+}
+
+.products-page .coupon-catalog-toolbar .products-sort-options .MuiButton-containedSecondary:hover {
+  background: rgba(var(--color-primary-rgb), 0.08);
+}
+
+.products-page .coupon-catalog-toolbar .products-sort-options .MuiButton-containedPrimary {
+  background: var(--color-primary-green);
+  color: var(--color-white);
+}
+
+.products-page .coupon-catalog-toolbar .products-sort-options .MuiButton-containedPrimary:hover {
+  background: var(--color-dark-green);
+}
+
+.products-page .coupon-other-actions {
+  margin: 34px 0 10px;
+  display: flex;
+  justify-content: center;
+}
+
+.products-page .coupon-secondary-button,
+.products-page .coupon-detail-claim button {
+  min-height: 42px;
+  padding: 10px 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-primary-green);
+  border-radius: 8px;
+  background: var(--color-white);
+  color: var(--color-primary-green);
+  text-decoration: none;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.products-page .coupon-secondary-button:hover,
+.products-page .coupon-detail-claim button:hover {
+  background: rgba(var(--color-primary-rgb), 0.08);
+  color: var(--color-primary-green);
+}
+
+@media (max-width: 1100px) {
+  .products-page .coupon-overview {
+    gap: 16px;
+  }
+
+  .products-page .coupon-store-card .selected-store-action {
+    grid-template-columns: minmax(105px, 140px) minmax(0, 1fr);
+    gap: 14px;
+    padding: 14px;
+  }
+
+  .products-page .coupon-overview-offer {
+    padding: 20px;
+  }
+
+  .products-page .coupon-products-results .product-wrapper {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .products-page .coupon-top-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .products-page .coupon-sticky-sidebar {
+    position: static;
+  }
+
+  .products-page .coupon-event-gallery {
+    grid-row: 1;
+  }
+
+  .products-page .coupon-product-section {
+    grid-row: 2;
+  }
+
+  .products-page .coupon-top-layout > .coupon-overview {
+    grid-row: 3;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .products-page .coupon-overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .products-page .coupon-store-card .selected-store-action {
+    grid-template-columns: minmax(130px, 180px) minmax(0, 1fr);
+  }
+
+  .products-page .coupon-overview-offer {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .products-page .coupon-products-results .product-wrapper {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .products-page .coupon-top-layout > .coupon-overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .products-page .coupon-event-grid {
+    height: 360px;
+  }
+
+  .products-page .coupon-event-gallery .coupon-event-hero {
+    height: 300px;
+  }
+
+  .products-page .coupon-event-hero-content {
+    left: 18px;
+    right: 18px;
+    bottom: 16px;
+  }
+
+  .products-page .coupon-event-hero-content h1 {
+    font-size: clamp(24px, 6vw, 36px);
+  }
+
+  .products-page .coupon-event-description {
+    margin-top: 8px;
+    font-size: 12px;
+  }
+
+  .products-page .coupon-products-results .product-wrapper {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .products-page .coupon-overview-offer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .products-page .coupon-overview-offer .coupon-detail-claim {
+    justify-self: stretch;
+  }
+
+  .products-page .coupon-catalog-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .products-page .coupon-catalog-toolbar .products-search {
+    width: 100%;
+  }
+
+  .products-page .coupon-catalog-toolbar .products-sort-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .products-page .coupon-store-card .selected-store-action {
+    grid-template-columns: 80px minmax(0, 1fr);
+  }
+
+  .products-page .coupon-store-card .selected-store-image {
+    min-height: 120px;
+  }
+
+  .products-page .coupon-product-tabs {
+    gap: 22px;
+  }
+
+  .products-page .coupon-products-results .product-wrapper {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

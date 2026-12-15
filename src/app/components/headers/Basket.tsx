@@ -1,5 +1,5 @@
 import React from "react";
-import { Box, Button, Typography } from "@mui/material";
+import { Box, Button, TextField, Typography } from "@mui/material";
 import IconButton from "@mui/material/IconButton";
 import Badge from "@mui/material/Badge";
 import Menu from "@mui/material/Menu";
@@ -16,6 +16,7 @@ import { sweetErrorHandling } from "../../../lib/sweetAlert";
 import { useGlobals } from "../../hooks/useGlobals";
 import OrderService from "../../services/Order.service";
 import { MemberType } from "../../../lib/enums/member.enum";
+import { CouponDiscountType } from "../../../lib/enums/coupon.enum";
 import {
   formatProductQuantity,
   getProductPriceForQuantity,
@@ -40,6 +41,36 @@ export default function Basket(props: BasketProps) {
   const { cartItems, onAdd, onRemove, onDelete, onDeleteAll } = props
   const { authMember, setOrderBuilder } = useGlobals()
   const history = useHistory();
+  const knownCouponStores = React.useRef(new Set(
+    cartItems.map((item) => item.storeId).filter((storeId): storeId is string => Boolean(storeId))
+  ));
+  const [couponsByStore, setCouponsByStore] = React.useState<Record<string, string>>(() => {
+    const initial: Record<string, string> = {};
+    cartItems.forEach((item) => {
+      if (item.storeId && item.couponCode && !initial[item.storeId]) {
+        initial[item.storeId] = item.couponCode;
+      }
+    });
+    return initial;
+  });
+
+  const storeGroups = cartItems.reduce<Record<string, CartItem[]>>((groups, item) => {
+    if (item.storeId) (groups[item.storeId] ??= []).push(item);
+    return groups;
+  }, {});
+
+  React.useEffect(() => {
+    setCouponsByStore((current) => {
+      const next = { ...current };
+      cartItems.forEach((item) => {
+        if (item.storeId && item.couponCode && !knownCouponStores.current.has(item.storeId)) {
+          next[item.storeId] = item.couponCode;
+          knownCouponStores.current.add(item.storeId);
+        }
+      });
+      return next;
+    });
+  }, [cartItems]);
 
   const itemsPrice = cartItems.reduce(
     (total: number, item: CartItem) =>
@@ -47,8 +78,70 @@ export default function Basket(props: BasketProps) {
     0,
   );
 
+  const couponAdjustmentsByStore = Object.entries(storeGroups).reduce<Record<string, {
+    discountAmount: number;
+    priceFactor: number;
+    freeShipping: boolean;
+    minimumShortfall: number;
+  }>>((adjustments, [storeId, items]) => {
+    const selectedCode = (couponsByStore[storeId] ?? "").trim().toUpperCase();
+    const eligibleItems = items.filter((item) =>
+      item.couponDetails?.couponCode.toUpperCase() === selectedCode &&
+      item.couponCode?.toUpperCase() === selectedCode
+    );
+    const coupon = eligibleItems[0]?.couponDetails;
+    if (!coupon) return adjustments;
+
+    const eligibleSubtotal = eligibleItems.reduce(
+      (sum, item) => sum + getProductPriceForQuantity(item.price, item.quantity, item.productUnit),
+      0,
+    );
+    const minimumShortfall = Math.max(0, (coupon.minimumOrderAmount ?? 0) - eligibleSubtotal);
+
+    if (coupon.discountType === CouponDiscountType.PERCENTAGE) {
+      const priceFactor = Math.max(0, 1 - coupon.discountValue / 100);
+      adjustments[storeId] = {
+        discountAmount: eligibleSubtotal * (1 - priceFactor),
+        priceFactor,
+        freeShipping: false,
+        minimumShortfall,
+      };
+    } else if (coupon.discountType === CouponDiscountType.FIXED) {
+      const discountAmount = Math.min(eligibleSubtotal, coupon.discountValue);
+      adjustments[storeId] = {
+        discountAmount,
+        priceFactor: eligibleSubtotal > 0 ? (eligibleSubtotal - discountAmount) / eligibleSubtotal : 1,
+        freeShipping: false,
+        minimumShortfall,
+      };
+    } else {
+      adjustments[storeId] = {
+        discountAmount: 0,
+        priceFactor: 1,
+        freeShipping: true,
+        minimumShortfall,
+      };
+    }
+    return adjustments;
+  }, {});
+
+  const couponDiscount = Object.values(couponAdjustmentsByStore)
+    .reduce((total, adjustment) => total + adjustment.discountAmount, 0);
+  const discountedSubtotal = Math.max(0, itemsPrice - couponDiscount);
+  const hasFreeShippingCoupon = Object.values(couponAdjustmentsByStore)
+    .some((adjustment) => adjustment.freeShipping);
+
   const shippingCost: number = itemsPrice < 100 ? 5 : 0;
-  const totalPrice = itemsPrice + shippingCost;
+  const displayedShippingCost = hasFreeShippingCoupon ? 0 : shippingCost;
+  const totalPrice = discountedSubtotal + displayedShippingCost;
+
+  const getItemPriceFactor = (item: CartItem): number => {
+    if (!item.storeId) return 1;
+    const selectedCode = (couponsByStore[item.storeId] ?? "").trim().toUpperCase();
+    if (!selectedCode || item.couponCode?.toUpperCase() !== selectedCode ||
+        item.couponDetails?.couponCode.toUpperCase() !== selectedCode) return 1;
+    return couponAdjustmentsByStore[item.storeId]?.priceFactor ?? 1;
+  };
 
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
@@ -68,7 +161,12 @@ export default function Basket(props: BasketProps) {
       if (!authMember) throw new Error(Messages.error2);
 
       const order = new OrderService();
-      await order.createOrder(cartItems);
+      const appliedCoupons = Object.fromEntries(
+        Object.entries(couponsByStore)
+          .map(([storeId, code]) => [storeId, code.trim()])
+          .filter(([, code]) => Boolean(code))
+      ) as Record<string, string>;
+      await order.createOrder(cartItems, appliedCoupons);
 
       onDeleteAll();
       // Refresh Via Context
@@ -110,9 +208,9 @@ export default function Basket(props: BasketProps) {
             width: 440,
             maxWidth: "calc(100vw - 24px)",
             overflow: "hidden",
-            border: "1px solid #E1E9E0",
+            border: "1px solid var(--color-border)",
             borderRadius: "18px",
-            boxShadow: "0 16px 40px rgba(23, 48, 28, 0.18)",
+            boxShadow: "0 16px 40px rgba(var(--color-secondary-rgb), 0.18)",
           },
         }}
         MenuListProps={{ className: "basket-menu-list" }}
@@ -159,15 +257,25 @@ export default function Basket(props: BasketProps) {
                     <Box className="basket-item-details">
                       <Typography className="basket-item-name">{item.name}</Typography>
                       <Typography className="basket-item-price">
-                        {currencyFormatter.format(item.price)}
-                        {item.productUnit
-                          ? ` / ${getProductPriceUnitLabel(item.productUnit)}`
-                          : " each"}
+                        {getItemPriceFactor(item) < 1 ? (
+                          <>
+                            <del>{currencyFormatter.format(item.price)}</del>{" "}
+                            <strong className="basket-coupon-price">
+                              {currencyFormatter.format(item.price * getItemPriceFactor(item))}
+                            </strong>
+                          </>
+                        ) : currencyFormatter.format(item.price)}
+                        {item.productUnit ? ` / ${getProductPriceUnitLabel(item.productUnit)}` : " each"}
                       </Typography>
                       <Typography className="basket-item-line-total">
-                        {currencyFormatter.format(
-                          getProductPriceForQuantity(item.price, item.quantity, item.productUnit),
-                        )}
+                        {getItemPriceFactor(item) < 1 ? (
+                          <>
+                            <del>{currencyFormatter.format(getProductPriceForQuantity(item.price, item.quantity, item.productUnit))}</del>{" "}
+                            <strong className="basket-coupon-price">
+                              {currencyFormatter.format(getProductPriceForQuantity(item.price * getItemPriceFactor(item), item.quantity, item.productUnit))}
+                            </strong>
+                          </>
+                        ) : currencyFormatter.format(getProductPriceForQuantity(item.price, item.quantity, item.productUnit))}
                       </Typography>
                     </Box>
                     <Box className="basket-quantity">
@@ -210,18 +318,79 @@ export default function Basket(props: BasketProps) {
               </Box>
 
               <Box className="basket-summary">
+                {Object.entries(storeGroups).map(([storeId, items]) => (
+                  (() => {
+                    const couponOptions = Array.from(new Set(
+                      items.map((item) => item.couponCode).filter((code): code is string => Boolean(code))
+                    ));
+                    return <Box className="basket-coupon-field" key={storeId}>
+                      <TextField
+                        fullWidth
+                        size="small"
+                        label={`Coupon for ${items[0].name}${items.length > 1 ? ` + ${items.length - 1} more` : ""}`}
+                        placeholder="Enter coupon code"
+                        value={couponsByStore[storeId] ?? ""}
+                        onChange={(event) => setCouponsByStore((current) => ({
+                          ...current,
+                          [storeId]: event.target.value.toUpperCase(),
+                        }))}
+                        inputProps={{ "aria-label": `Coupon code for ${items.map((item) => item.name).join(", ")}` }}
+                      />
+                    {couponAdjustmentsByStore[storeId]?.minimumShortfall > 0 && (
+                      <Typography variant="caption" color="error">
+                        Add {currencyFormatter.format(couponAdjustmentsByStore[storeId].minimumShortfall)} more to meet the coupon minimum.
+                      </Typography>
+                    )}
+                      {couponOptions.length > 1 && (
+                        <Box className="basket-coupon-options">
+                          <Typography variant="caption" color="text.secondary">
+                            Choose one product coupon:
+                          </Typography>
+                          {couponOptions.map((code) => (
+                            <Button
+                              key={code}
+                              size="small"
+                              onClick={() => setCouponsByStore((current) => ({ ...current, [storeId]: code }))}
+                            >
+                              {code}
+                            </Button>
+                          ))}
+                        </Box>
+                      )}
+                      {couponOptions.length === 1 && (
+                      <Typography variant="caption" color="text.secondary">
+                        Product coupon prefilled. One coupon applies to this store’s order.
+                      </Typography>
+                      )}
+                    </Box>;
+                  })()
+                ))}
                 <Box className="basket-summary-line">
                   <span>Subtotal</span>
-                  <span>{currencyFormatter.format(itemsPrice)}</span>
+                  <span className="basket-subtotal-values">
+                    {couponDiscount > 0 && <del>{currencyFormatter.format(itemsPrice)}</del>}
+                    <strong className={couponDiscount > 0 ? "basket-coupon-price" : ""}>
+                      {currencyFormatter.format(discountedSubtotal)}
+                    </strong>
+                  </span>
                 </Box>
                 <Box className="basket-summary-line">
                   <span>Delivery</span>
-                  <span>{shippingCost === 0 ? "Free" : currencyFormatter.format(shippingCost)}</span>
+                  <span>
+                    {displayedShippingCost === 0 ? (
+                      hasFreeShippingCoupon && shippingCost > 0 ? <><del>{currencyFormatter.format(shippingCost)}</del> <strong className="basket-coupon-price">Free</strong></> : "Free"
+                    ) : currencyFormatter.format(displayedShippingCost)}
+                  </span>
                 </Box>
                 <Box className="basket-summary-total">
                   <span>Total</span>
                   <span>{currencyFormatter.format(totalPrice)}</span>
                 </Box>
+                {Object.values(couponsByStore).some((code) => code.trim()) && (
+                  <Typography className="basket-coupon-note" variant="caption" color="text.secondary">
+                    Coupon eligibility and discounts are confirmed when you place the order.
+                  </Typography>
+                )}
                 <Button
                   className="basket-order-button"
                   onClick={proceedOrderHandler}

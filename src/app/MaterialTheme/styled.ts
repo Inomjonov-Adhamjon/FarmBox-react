@@ -3,8 +3,8 @@ import Badge from "@mui/material/Badge";
 
 export const RippleBadge = styled(Badge)(({ theme }) => ({
   "& .MuiBadge-badge": {
-    color: "#44b700",
-    background: "white",
+    color: theme.palette.primary.main,
+    background: theme.palette.background.paper,
     "&::after": {
       position: "absolute",
       top: "-2px",

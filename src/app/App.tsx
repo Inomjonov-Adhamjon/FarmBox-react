@@ -6,8 +6,9 @@ import StoresPage from "./screens/storesPage";
 import OrdersPage from "./screens/ordersPage";
 import UserPage from "./screens/userPage";
 import HelpPage from "./screens/helpPage";
+import CouponDetailPage from "./screens/couponPage/CouponDetailPage";
 import HomeNavbar from "./components/headers/HomeNavbar";
-import OtherNavbar from "./components/headers/OtherNavbar";
+import SiteNavbar from "./components/headers/SiteNavbar";
 import Footer from "./components/footer";
 import useBasket from "./hooks/useBasket";
 import AuthenticationModal from "./components/auth";
@@ -88,7 +89,7 @@ function App() {
           handleLogoutRequest={handleLogoutRequest}
         />
       ) : (
-        < OtherNavbar
+        <SiteNavbar
           cartItems={cartItems}
           onAdd={onAdd}
           onRemove={onRemove}
@@ -103,6 +104,9 @@ function App() {
         />
       )}
       <Switch>
+        <Route path="/coupons/:couponId">
+          <CouponDetailPage onAdd={onAdd} />
+        </Route>
         <Route path="/products">
           <ProductsPage onAdd={onAdd} />
         </Route>

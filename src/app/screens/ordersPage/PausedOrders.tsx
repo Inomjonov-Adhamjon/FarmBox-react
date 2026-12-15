@@ -2,7 +2,6 @@ import React from "react";
 import { Box, Stack } from "@mui/material";
 import Button from "@mui/material/Button";
 import TabPanel from "@mui/lab/TabPanel";
-import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
 import PauseIcon from "@mui/icons-material/Pause";
 import ImageWithPlaceholder from "../../components/ImageWithPlaceholder";
@@ -24,6 +23,7 @@ import {
 } from "../../../lib/enums/product.enum";
 import { useGlobals } from "../../hooks/useGlobals";
 import OrderService from "../../services/Order.service";
+import OrderSummary from "./OrderSummary";
 
 /**  Redux Slice and Selector**/
 const pausedOrdersDishesRetriever = createSelector(
@@ -126,16 +126,7 @@ export default function PausedOrders(props: PausedOrdersProps) {
               </Box>
 
               <Box className={"total-price-box"}>
-                <Box className={"box-total"}>
-                  <p>Product price</p>
-                  <p>${order.orderTotal - order.orderDelivery}</p>
-                  <AddIcon className="order-summary-icon" sx={{ ml: "20px" }} aria-hidden="true" />
-                  <p>Delivery cost</p>
-                  <p>${order.orderDelivery}</p>
-                  <PauseIcon className="order-summary-icon" sx={{ ml: "20px" }} aria-hidden="true" />
-                  <p>Total</p>
-                  <p>${order.orderTotal}</p>
-                </Box>
+                <OrderSummary order={order} />
                 <Button
                   value={order._id}
                   variant="contained"
@@ -159,8 +150,9 @@ export default function PausedOrders(props: PausedOrdersProps) {
         })}
 
         {!pausedOrder || (pausedOrder.length === 0 && (
-          <Box display={"flex"} flexDirection={"row"} justifyContent={"center"}>
-            <ImageWithPlaceholder alt="No orders" style={{ width: 300, height: 300 }} />
+          <Box className="order-empty-state">
+            <img src="/images/empty-orders.svg" alt="" />
+            <p>No orders yet</p>
           </Box>
         ))}
       </Stack>

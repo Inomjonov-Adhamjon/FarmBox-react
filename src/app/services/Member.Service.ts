@@ -38,17 +38,29 @@ class MemberService {
 
     public async getCurrentStore(): Promise<Store> {
         try {
-            const result = await axios.get<Store>(`${this.path}/detail`, {
+            const result = await axios.get<Store | { store: Store }>(`${this.path}/detail`, {
                 withCredentials: true,
             });
-            if (!result.data.storeType) {
+            const store = "store" in result.data ? result.data.store : result.data;
+            if (!store?.storeType) {
                 throw new Error("The authenticated account is not a store.");
             }
-            return result.data;
+            return store;
         } catch (err) {
             console.log("error, getCurrentStore:", err);
             throw err;
         }
+    }
+
+    public async getCurrentMember(): Promise<Member> {
+        const result = await axios.get<Member | { member: Member }>(`${this.path}/detail`, {
+            withCredentials: true,
+        });
+        const member = "member" in result.data ? result.data.member : result.data;
+        if (!member || "storeType" in member) {
+            throw new Error("The authenticated account is not a member.");
+        }
+        return member;
     }
 
     public async getStoreById(storeId: string): Promise<Store> {
@@ -108,29 +120,36 @@ class MemberService {
     };
 
 
-    public async updateMember(input: MemberUpdateInput): Promise<Member> {
+    public async updateMember(input: MemberUpdateInput): Promise<AuthMember> {
         try {
             const formData = new FormData();
             formData.append("memberName", input.memberName || "")
             formData.append("memberPhone", input.memberPhone || "")
             formData.append("memberAddress", input.memberAddress || "")
             formData.append("memberDesc", input.memberDesc || "")
-            formData.append("memberImage", input.memberImage || "");
+            if (input.memberImage instanceof File) {
+                formData.append("memberImage", input.memberImage);
+            }
 
             const result = await axios(`${serverApi}/update`, {
                 method: "POST",
                 data: formData,
                 withCredentials: true,
-                headers: {
-                    "Content-type": "multipart/form-data",
-                },
             });
             console.log("member", result);
 
-            const member: Member = result.data;
-
-            localStorage.setItem("memberData", JSON.stringify(member))
-            return member;
+            const responseAccount = result.data.member ?? result.data;
+            let member: Member | Store;
+            try {
+                // The update endpoint may return only a success message. Read the saved
+                // profile so the new image path is available to both profile views.
+                member = await this.getCurrentMember();
+            } catch {
+                member = responseAccount;
+            }
+            const authMember = this.toAuthMember(member);
+            localStorage.setItem("memberData", JSON.stringify(authMember));
+            return authMember;
         } catch (err) {
             console.log("signup updateMember", err);
             throw err;
@@ -148,9 +167,14 @@ class MemberService {
 
             const result = await axios.post(`${this.path}/update`, formData, {
                 withCredentials: true,
-                headers: { "Content-Type": "multipart/form-data" },
             });
-            const authMember = this.toAuthMember(result.data);
+            let account: Store | Member = result.data.store ?? result.data.member ?? result.data;
+            try {
+                account = await this.getCurrentStore();
+            } catch {
+                // Keep the update response if the profile detail endpoint is unavailable.
+            }
+            const authMember = this.toAuthMember(account);
             localStorage.setItem("memberData", JSON.stringify(authMember));
             return authMember;
         } catch (err) {

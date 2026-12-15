@@ -18,7 +18,7 @@ import OrderService from "../../services/Order.service";
 import { useGlobals } from "../../hooks/useGlobals";
 import "../../../css/order.css";
 import { useHistory } from "react-router-dom";
-import { serverApi } from "../../../lib/config";
+import { profileImageUrl } from "../../../lib/config";
 import { MemberType } from "../../../lib/enums/member.enum";
 
 export default function OrdersPage() {
@@ -86,7 +86,7 @@ export default function OrdersPage() {
               <div className={"order-user-img"}>
                 {authMember?.memberImage ? (
                   <img
-                    src={`${serverApi}/${authMember.memberImage}`}
+                    src={profileImageUrl(authMember.memberImage)}
                     className="order-user-avatar"
                     alt={authMember.memberName ?? "Account"}
                   />

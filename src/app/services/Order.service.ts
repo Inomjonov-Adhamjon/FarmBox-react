@@ -13,7 +13,10 @@ class OrderService {
         this.path = serverApi;
     }
 
-    public async createOrder(input: CartItem[]): Promise<Order> {
+    public async createOrder(
+        input: CartItem[],
+        couponsByStore: Record<string, string> = {}
+    ): Promise<Order[]> {
         try {
             const orderItems: OrderItemInput[] = input.map((cartItem: CartItem) => {
                 return {
@@ -25,10 +28,14 @@ class OrderService {
             });
 
             const url = `${this.path}/order/create`;
-            const result = await axios.post(url, orderItems, { withCredentials: true });
+            const result = await axios.post<{ result: Order[] }>(
+                url,
+                { items: orderItems, couponsByStore },
+                { withCredentials: true }
+            );
             console.log("createOrder", result);
 
-            return result.data;
+            return result.data.result;
         } catch (err) {
             console.log("error, createOrder", err);
             throw err

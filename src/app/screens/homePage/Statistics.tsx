@@ -39,7 +39,7 @@ export default function Statistics() {
                         <Divider
                             orientation="vertical"
                             flexItem
-                            sx={{ height: 64, borderColor: "rgba(56, 132, 59, 0.25)", borderRightWidth: 2 }}
+                            sx={{ height: 64, borderColor: "rgba(var(--color-primary-rgb), 0.25)", borderRightWidth: 2 }}
                         />
 
                         <Stack className="static-box">
@@ -50,7 +50,7 @@ export default function Statistics() {
                         <Divider
                             orientation="vertical"
                             flexItem
-                            sx={{ height: 64, borderColor: "rgba(56, 132, 59, 0.25)", borderRightWidth: 2 }}
+                            sx={{ height: 64, borderColor: "rgba(var(--color-primary-rgb), 0.25)", borderRightWidth: 2 }}
                         />
 
                         <Stack className="static-box">
@@ -61,7 +61,7 @@ export default function Statistics() {
                         <Divider
                             orientation="vertical"
                             flexItem
-                            sx={{ height: 64, borderColor: "rgba(56, 132, 59, 0.25)", borderRightWidth: 2 }}
+                            sx={{ height: 64, borderColor: "rgba(var(--color-primary-rgb), 0.25)", borderRightWidth: 2 }}
                         />
 
                         <Stack className="static-box">

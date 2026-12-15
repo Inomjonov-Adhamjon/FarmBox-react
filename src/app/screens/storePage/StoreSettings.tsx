@@ -1,4 +1,4 @@
-import { ChangeEvent, FormEvent, useEffect, useState } from "react";
+import { ChangeEvent, FormEvent, useRef, useState } from "react";
 import { Box, Button } from "@mui/material";
 import CloudDownloadIcon from "@mui/icons-material/CloudDownload";
 import AccountCircleIcon from "@mui/icons-material/AccountCircle";
@@ -6,7 +6,7 @@ import { useGlobals } from "../../hooks/useGlobals";
 import { StoreProfileUpdateInput } from "../../../lib/types/member";
 import MemberService from "../../services/Member.Service";
 import { sweetErrorHandling, sweetTopSmallSuccessAlert } from "../../../lib/sweetAlert";
-import { Messages, serverApi } from "../../../lib/config";
+import { Messages, profileImageUrl } from "../../../lib/config";
 
 export default function StoreSettings() {
     const { authMember, setAuthMember } = useGlobals();
@@ -17,15 +17,10 @@ export default function StoreSettings() {
         storeDesc: authMember?.memberDesc ?? "",
     });
     const [imagePreview, setImagePreview] = useState(
-        authMember?.memberImage ? `${serverApi}/${authMember.memberImage}` : "",
+        profileImageUrl(authMember?.memberImage),
     );
+    const selectedImagePreview = useRef<string | null>(null);
     const [saving, setSaving] = useState(false);
-
-    useEffect(() => {
-        return () => {
-            if (imagePreview.startsWith("blob:")) URL.revokeObjectURL(imagePreview);
-        };
-    }, [imagePreview]);
 
     const updateField = (field: keyof StoreProfileUpdateInput, value: string | File) => {
         setProfile((current) => ({ ...current, [field]: value }));
@@ -39,9 +34,15 @@ export default function StoreSettings() {
         try {
             const updatedStore = await new MemberService().updateStoreProfile(profile);
             setAuthMember(updatedStore);
-            setImagePreview(
-                updatedStore.memberImage ? `${serverApi}/${updatedStore.memberImage}` : "",
-            );
+            setProfile({
+                storeName: updatedStore.memberName ?? "",
+                storePhone: updatedStore.memberPhone ?? "",
+                storeAddress: updatedStore.memberAddress ?? "",
+                storeDesc: updatedStore.memberDesc ?? "",
+            });
+            setImagePreview(profileImageUrl(updatedStore.memberImage));
+            if (selectedImagePreview.current) URL.revokeObjectURL(selectedImagePreview.current);
+            selectedImagePreview.current = null;
             await sweetTopSmallSuccessAlert("Store profile updated", 700);
         } catch (error) {
             console.error("Could not update store profile:", error);
@@ -53,6 +54,7 @@ export default function StoreSettings() {
 
     const handleStoreImage = (event: ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
+        event.target.value = "";
         if (!file) return;
 
         if (!["image/jpeg", "image/png"].includes(file.type)) {
@@ -62,7 +64,9 @@ export default function StoreSettings() {
         }
 
         updateField("storeImage", file);
-        setImagePreview(URL.createObjectURL(file));
+        if (selectedImagePreview.current) URL.revokeObjectURL(selectedImagePreview.current);
+        selectedImagePreview.current = URL.createObjectURL(file);
+        setImagePreview(selectedImagePreview.current);
     };
 
     return (

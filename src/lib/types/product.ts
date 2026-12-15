@@ -1,4 +1,16 @@
 import { ProductStatus, ProductType, ProductUnit } from "../enums/product.enum";
+import { CouponDiscountType } from "../enums/coupon.enum";
+
+export interface ProductCouponSummary {
+    _id?: string;
+    couponId?: string;
+    couponName: string;
+    couponCode: string;
+    discountType: CouponDiscountType;
+    discountValue: number;
+    minimumOrderAmount?: number;
+    expiryDate?: string;
+}
 
 export interface Product {
     _id: string;
@@ -12,6 +24,7 @@ export interface Product {
     productImages: string[];
     productViews: number;
     storeId?: string;
+    couponId?: string | ProductCouponSummary | null;
     createdAt: Date;
     updatedAt: Date;
 
@@ -35,6 +48,7 @@ export interface CreateStoreProductInput {
     productDesc?: string;
     productStatus: ProductStatus;
     productImages: File[];
+    couponId?: string | null;
 }
 
 export interface UpdateStoreProductInput {
@@ -43,4 +57,5 @@ export interface UpdateStoreProductInput {
     productLeftCount: number;
     productDesc: string;
     productStatus: ProductStatus;
+    couponId?: string | null;
 }

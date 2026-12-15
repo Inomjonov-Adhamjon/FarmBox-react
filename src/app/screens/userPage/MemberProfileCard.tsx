@@ -7,7 +7,7 @@ import YouTubeIcon from "@mui/icons-material/YouTube";
 import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import { useGlobals } from "../../hooks/useGlobals";
-import { serverApi } from "../../../lib/config";
+import { profileImageUrl } from "../../../lib/config";
 import { MemberType } from "../../../lib/enums/member.enum";
 
 export default function MemberProfileCard() {
@@ -19,7 +19,7 @@ export default function MemberProfileCard() {
                 <div className="order-user-img">
                     {authMember?.memberImage ? (
                         <img
-                            src={`${serverApi}/${authMember.memberImage}`}
+                            src={profileImageUrl(authMember.memberImage)}
                             className="order-user-avatar"
                             alt={authMember.memberName ?? "Account"}
                         />

@@ -20,9 +20,9 @@
   height: 520px;
   overflow: hidden;
   border-radius: 28px;
-  background: #fff;
-  box-shadow: 0 20px 55px rgba(34, 69, 61, 0.14);
-  color: #171717;
+  background: var(--color-white);
+  box-shadow: 0 20px 55px rgba(var(--color-primary-rgb), 0.14);
+  color: var(--color-main-text);
 }
 
 .auth-login-card {
@@ -35,7 +35,7 @@
   height: 100%;
   overflow: hidden;
   border-radius: 28px 0 0 28px;
-  background-color: #10271a;
+  background-color: var(--color-primary-green);
   background-position: center 48%;
   background-size: cover;
   background-repeat: no-repeat;
@@ -80,7 +80,7 @@
 
 .auth-title.MuiTypography-root {
   margin: 0;
-  color: #171717;
+  color: var(--color-main-text);
   font-size: 25px;
   font-weight: 700;
   line-height: 1.25;
@@ -88,7 +88,7 @@
 
 .auth-subtitle.MuiTypography-root {
   margin-top: 5px;
-  color: #747b80;
+  color: var(--color-secondary-text);
   font-size: 13px;
 }
 
@@ -97,7 +97,7 @@
   width: 100%;
   margin-top: 14px;
   border-radius: 8px;
-  background: #f3f5f4;
+  background: var(--color-page-background);
 }
 
 .auth-account-toggle .MuiToggleButton-root {
@@ -106,7 +106,7 @@
   padding: 8px 16px;
   border: 0;
   border-radius: 8px !important;
-  color: #747b80;
+  color: var(--color-secondary-text);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.2;
@@ -115,12 +115,12 @@
 }
 
 .auth-account-toggle .MuiToggleButton-root.Mui-selected {
-  background: #38843b;
-  color: #fff;
+  background: var(--color-primary-green);
+  color: var(--color-white);
 }
 
 .auth-account-toggle .MuiToggleButton-root.Mui-selected:hover {
-  background: #277d32;
+  background: var(--color-primary-green);
 }
 
 .auth-form {
@@ -186,8 +186,8 @@
   min-height: 52px;
   height: auto;
   border-radius: 8px;
-  background: #f3f4f3;
-  color: #171717;
+  background: var(--color-page-background);
+  color: var(--color-main-text);
   font-size: 13px;
 }
 
@@ -196,11 +196,11 @@
 }
 
 .auth-input .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline {
-  border-color: #c8d8cf;
+  border-color: var(--color-secondary-text);
 }
 
 .auth-input .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
-  border-color: #38843b;
+  border-color: var(--color-primary-green);
 }
 
 .auth-input .MuiOutlinedInput-input {
@@ -208,7 +208,7 @@
 }
 
 .auth-input .MuiInputAdornment-root {
-  color: #9aa19e;
+  color: var(--color-secondary-text);
 }
 
 .auth-input .MuiInputAdornment-positionStart {
@@ -220,13 +220,13 @@
 }
 
 .auth-input input::placeholder {
-  color: #858b88;
+  color: var(--color-secondary-text);
   opacity: 1;
 }
 
 .auth-input .MuiIconButton-root {
   padding: 4px;
-  color: #8c938f;
+  color: var(--color-secondary-text);
 }
 
 .auth-store-type .MuiSelect-select {
@@ -235,13 +235,13 @@
 }
 
 .auth-select-placeholder {
-  color: #858b88;
+  color: var(--color-secondary-text);
 }
 
 .auth-forgot-password.MuiTypography-root {
   align-self: flex-end;
   margin-top: -5px;
-  color: #38843b;
+  color: var(--color-primary-green);
   font-size: 11px;
 }
 
@@ -249,22 +249,22 @@
   min-height: 52px;
   margin-top: 4px;
   border-radius: 22px;
-  background: #38843b;
+  background: var(--color-primary-green);
   box-shadow: none;
-  color: #fff;
+  color: var(--color-white);
   font-size: 15px;
   font-weight: 600;
   text-transform: none;
 }
 
 .auth-submit-button.MuiButton-root:hover {
-  background: #277d32;
+  background: var(--color-primary-green);
   box-shadow: none;
 }
 
 .auth-switch-prompt.MuiTypography-root {
   margin-top: 17px;
-  color: #747b80;
+  color: var(--color-secondary-text);
   font-size: 11px;
 }
 
@@ -277,7 +277,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: #38843b;
+  color: var(--color-primary-green);
   cursor: pointer;
   font: inherit;
   font-weight: 600;
@@ -290,7 +290,7 @@
   left: 17px;
   width: 34px;
   height: 34px;
-  color: #747b80;
+  color: var(--color-secondary-text);
 }
 
 .auth-back-button .MuiSvgIcon-root {
